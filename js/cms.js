@@ -26,6 +26,7 @@ async function ensureFirebaseConfig() {
 }
 
 async function loadFirebase() {
+  if (window.NABA_SUPABASE_ENABLED) return null;
   await ensureFirebaseConfig();
   if (firebaseState) return firebaseState;
   if (!window.NABA_FIREBASE_ENABLED) return null;
@@ -248,7 +249,10 @@ async function uploadImage(file, folder) {
   var sb = await loadSupabase();
   if (!sb || !file) return null;
 
-  var ext = file.name.split('.').pop();
+  var ext = file.name.split('.').pop().replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+  if (!file.type || file.type.indexOf('image/') !== 0 || !ext) {
+    throw new Error('Choose a valid image file to upload.');
+  }
   var path = folder + '/' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
   var bucket = window.NABA_SUPABASE_STORAGE_BUCKET || 'naba-site';
 
@@ -257,7 +261,7 @@ async function uploadImage(file, folder) {
     upsert: false
   });
 
-  if (error) { console.error('[NABA CMS] uploadImage: - cms.js:248', error); return null; }
+  if (error) throw error;
 
   var { data } = sb.storage.from(bucket).getPublicUrl(path);
   return data.publicUrl;
@@ -284,7 +288,7 @@ async function addItem(collectionName, data, imageFile) {
     var item = Object.assign({}, data, {
       id: String(Date.now()),
       created_at: new Date().toISOString(),
-      status: 'published',
+      status: data.status || 'published',
       image_url: imageFile ? 'local:' + imageFile.name : (data.image_url || null)
     });
     items.unshift(item);
@@ -396,7 +400,7 @@ async function submitPublic(collectionName, data) {
   try {
     var payload = Object.assign({}, data, {
       created_at: new Date().toISOString(),
-      status: 'new'
+      status: collectionName === 'newsletterSignups' ? 'subscribed' : 'new'
     });
     var { error } = await sb.from(tableName(collectionName)).insert([payload]);
     if (error) return { ok: false, message: error.message };
@@ -413,7 +417,33 @@ async function fetchPublic(collectionName, options) {
   options = options || {};
   var sb = await loadSupabase();
   if (!sb) {
+    var fb = await loadFirebase();
+    if (fb) {
+      try {
+        var fm = fb.firestoreModule;
+        var snapshot = await fm.getDocs(fm.collection(fb.firestore, collectionName));
+        var firebaseItems = snapshot.docs.map(function (doc) {
+          return Object.assign({ id: doc.id }, doc.data());
+        }).filter(function (item) {
+          return item.status === 'published' && (!options.filter || Object.entries(options.filter).every(function ([key, value]) {
+            return item[key] === value;
+          }));
+        }).sort(function (a, b) {
+          return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+        });
+        if (options.limit) firebaseItems = firebaseItems.slice(0, options.limit);
+        return firebaseItems;
+      } catch (err) {
+        console.error('[NABA CMS] fetchPublic:', err);
+        return [];
+      }
+    }
     var items = getLocalCollection(collectionName);
+    items = items.filter(function (item) {
+      return item.status === 'published' && (!options.filter || Object.entries(options.filter).every(function ([key, value]) {
+        return item[key] === value;
+      }));
+    });
     if (options.limit) items = items.slice(0, options.limit);
     return items;
   }
@@ -441,7 +471,7 @@ async function fetchPublic(collectionName, options) {
 /* ---- Expose public API ---- */
 window.nabaCMS = {
   isEnabled:    function () { return true; },  // always true (local-mode is still "enabled")
-  isLive:       function () { return !!window.NABA_SUPABASE_ENABLED; },
+  isLive:       function () { return !!(window.NABA_SUPABASE_ENABLED || window.NABA_FIREBASE_ENABLED); },
   login:        login,
   logout:       logout,
   onAuthChange: onAuthChange,

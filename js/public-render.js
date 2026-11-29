@@ -1,7 +1,7 @@
 /* =====================================================================
    NABA — public content renderer
-   Injects admin-added Events / News / Gallery / Directory items
-   (from Firestore, via cms.js) into the existing static pages.
+   Injects published Events / News / Gallery / Directory items
+   from the configured backend into the existing static pages.
    No-ops completely if Firebase isn't configured — the static
    content already on each page is the fallback, always.
    ===================================================================== */
@@ -26,14 +26,13 @@ function fmtDate(ts){
 async function renderEvents(cms){
   var listEl = document.getElementById('eventList');
   if (!listEl) return;
-  await cms.listItems('events', function(items){
-    if (!items.length) return;
-    if (listEl){
-      items.forEach(function(ev){
+  var items = await cms.fetchPublic('events');
+  if (!items.length) return;
+  items.forEach(function(ev){
         var el = document.createElement('div');
         el.className = 'faq-item';
         el.innerHTML = '<button class="faq-q" aria-expanded="false"><span>' +
-          (ev.date ? ev.date + ' — ' : '') + escapeHtml(ev.title||'Untitled event') +
+          (ev.date ? escapeHtml(ev.date) + ' — ' : '') + escapeHtml(ev.title||'Untitled event') +
           '</span><span class="plus">+</span></button>' +
           '<div class="faq-a"><p>' + escapeHtml(ev.description||'') +
           (ev.location ? ' <strong>(' + escapeHtml(ev.location) + ')</strong>' : '') + '</p></div>';
@@ -44,15 +43,13 @@ async function renderEvents(cms){
           if(!wasOpen){ el.classList.add('open'); btn.setAttribute('aria-expanded','true'); }
         });
         listEl.prepend(el);
-      });
-    }
   });
 }
 
 async function renderNews(cms){
   var grid = document.getElementById('mediaGrid');
   if (!grid) return;
-  await cms.listItems('news', function(items){
+  var items = await cms.fetchPublic('news');
     document.querySelectorAll('.media-card[data-dynamic]').forEach(function(n){ n.remove(); });
     items.forEach(function(n){
       var img = n.image_url || n.imageUrl;
@@ -68,13 +65,12 @@ async function renderNews(cms){
         '</div>';
       grid.prepend(el);
     });
-  });
 }
 
 async function renderGallery(cms){
   var grid = document.getElementById('galleryGrid');
   if (!grid) return;
-  await cms.listItems('gallery', function(items){
+  var items = await cms.fetchPublic('gallery');
     document.querySelectorAll('.gallery-item[data-dynamic]').forEach(function(n){ n.remove(); });
     items.forEach(function(g){
       var img = g.image_url || g.imageUrl;
@@ -86,13 +82,12 @@ async function renderGallery(cms){
         '<figcaption>'+escapeHtml(g.caption||'')+'</figcaption>';
       grid.prepend(fig);
     });
-  });
 }
 
 async function renderMembers(cms){
   var grid = document.getElementById('dirGrid');
   if (!grid) return;
-  await cms.listItems('members', function(items){
+  var items = await cms.fetchPublic('members');
     document.querySelectorAll('.dir-card[data-dynamic]').forEach(function(n){ n.remove(); });
     items.forEach(function(m){
       var img = m.image_url || m.imageUrl;
@@ -110,13 +105,12 @@ async function renderMembers(cms){
         '</div>';
       grid.prepend(el);
     });
-  });
 }
 
 async function renderYouthHub(cms){
   var grid = document.querySelector('#resources .resource-grid');
   if (!grid) return;
-  await cms.listItems('youthHub', function(items){
+  var items = await cms.fetchPublic('youthHub');
     document.querySelectorAll('.resource-card[data-dynamic]').forEach(function(n){ n.remove(); });
     items.forEach(function(y){
       var el = document.createElement('a');
@@ -131,7 +125,6 @@ async function renderYouthHub(cms){
         (y.deadline ? '<p class="muted" style="font-size:0.75rem;margin-top:4px;">Deadline: '+escapeHtml(y.deadline)+'</p>' : '');
       grid.prepend(el);
     });
-  });
 }
 
 function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
