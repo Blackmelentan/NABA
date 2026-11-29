@@ -162,7 +162,7 @@
             <div class="field"><label>Title</label><input name="title" required
                 placeholder="e.g. African Cultural Night"></div>
             <div class="field"><label>Event date</label><input type="date" name="date" required></div>
-            <div class="field"><label>End date (optional)</label><input type="date" name="endDate"></div>
+            <div class="field"><label>End date (optional)</label><input type="date" name="end_date"></div>
             <div class="field"><label>Location</label><input name="location"
                 placeholder="e.g. Parkhead Schoolhouse, Glasgow"></div>
             <div class="field"><label>Category</label><input name="category"
@@ -171,6 +171,7 @@
                 placeholder="Full event details..."></textarea></div>
             <div class="field"><label>Ticket / RSVP Link (optional)</label><input name="link" placeholder="https://...">
             </div>
+            <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Publish event</button>
             <div class="admin-msg" data-msg></div>
           </form>
@@ -192,6 +193,7 @@
             <div class="field"><label>Full Article Body</label><textarea name="body"
                 placeholder="Full news content..."></textarea></div>
             <div class="field"><label>Photo</label><input type="file" name="image" accept="image/*"></div>
+            <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Publish post</button>
             <div class="admin-msg" data-msg></div>
           </form>
@@ -210,6 +212,7 @@
             <div class="field"><label>Category / Event</label><input name="category"
                 placeholder="e.g. Events, Culture, Workshops"></div>
             <div class="field"><label>Photo</label><input type="file" name="image" accept="image/*" required></div>
+            <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Add to gallery</button>
             <div class="admin-msg" data-msg></div>
           </form>
@@ -248,6 +251,7 @@
             <div class="field"><label>Description</label><textarea name="description"
                 placeholder="About the business or service..."></textarea></div>
             <div class="field"><label>Logo / Photo</label><input type="file" name="image" accept="image/*"></div>
+            <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Add to directory</button>
             <div class="admin-msg" data-msg></div>
           </form>
@@ -281,6 +285,7 @@
             <div class="field"><label>Description</label><textarea name="description"
                 placeholder="Details and how to join..."></textarea></div>
             <div class="field"><label>Application / Info Link</label><input name="link" placeholder="https://..."></div>
+            <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Publish opportunity</button>
             <div class="admin-msg" data-msg></div>
           </form>
