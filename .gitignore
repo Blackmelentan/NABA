@@ -1,6 +1,11 @@
 # Local Netlify folder
 .netlify
 
+# Dependencies & secrets
+node_modules/
+netlify-token.json
+.env
+
 # Migration raw dumps and scripts
 scratch_*.json
 scratch/
