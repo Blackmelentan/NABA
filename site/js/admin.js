@@ -3,8 +3,13 @@ import "./cms.js";
 const root = document.getElementById('adminRoot');
 
 function waitForCMS(){
-  return new Promise(function(resolve){
-    (function check(){ if (window.nabaCMS) resolve(window.nabaCMS); else setTimeout(check, 30); })();
+  return new Promise(function(resolve, reject){
+    var startedAt = Date.now();
+    (function check(){
+      if (window.nabaCMS) return resolve(window.nabaCMS);
+      if (Date.now() - startedAt >= 10000) return reject(new Error('The admin CMS did not load.'));
+      setTimeout(check, 30);
+    })();
   });
 }
 
@@ -27,7 +32,7 @@ function showLogin(cms){
     errEl.textContent = 'Signing in…';
     var res = await cms.login(email, pw);
     if (res.ok) {
-      showDashboard(cms, { email: email });
+      if (!cms.isLive()) showDashboard(cms, { email: email });
       return;
     }
     errEl.textContent = res.message;
@@ -35,12 +40,24 @@ function showLogin(cms){
 }
 
 function showDashboard(cms, user){
-  document.body.innerHTML = ''; // clear including old root
-  var wrap = document.createElement('div');
-  wrap.appendChild(document.getElementById('tpl-dashboard').content.cloneNode(true));
-  document.body.appendChild(wrap);
+  root.innerHTML = '';
+  root.appendChild(document.getElementById('tpl-dashboard').content.cloneNode(true));
   document.getElementById('whoami').textContent = '— ' + (user.email || '');
   document.getElementById('logoutBtn').addEventListener('click', function(){ cms.logout(); location.reload(); });
+
+  /* Supabase connection status badge */
+  var badge = document.getElementById('dbStatusBadge');
+  if (badge) {
+    if (cms.isLive && cms.isLive()) {
+      badge.textContent = '● Live (Supabase)';
+      badge.style.background = '#e8f5e9';
+      badge.style.color = '#2e7d32';
+    } else {
+      badge.textContent = '◎ Local Mode';
+      badge.style.background = '#fff3e0';
+      badge.style.color = '#e65100';
+    }
+  }
 
   document.getElementById('adminTabs').addEventListener('click', function(e){
     var btn = e.target.closest('.admin-tab');
@@ -68,11 +85,12 @@ function buildEventForm(fd){
     data: {
       title: fd.get('title'),
       date: fd.get('date'),
-      endDate: fd.get('endDate'),
+      end_date: fd.get('end_date'),
       location: fd.get('location'),
       category: fd.get('category'),
       description: fd.get('description'),
-      link: fd.get('link')
+      link: fd.get('link'),
+      status: fd.get('status')
     },
     file: null
   };
@@ -83,7 +101,8 @@ function buildNewsForm(fd){
       tag: fd.get('tag'),
       title: fd.get('title'),
       excerpt: fd.get('excerpt'),
-      body: fd.get('body')
+      body: fd.get('body'),
+      status: fd.get('status')
     },
     file: fd.get('image') && fd.get('image').size ? fd.get('image') : null
   };
@@ -92,7 +111,8 @@ function buildGalleryForm(fd){
   return {
     data: {
       caption: fd.get('caption'),
-      category: fd.get('category')
+      category: fd.get('category'),
+      status: fd.get('status')
     },
     file: fd.get('image') && fd.get('image').size ? fd.get('image') : null
   };
@@ -106,7 +126,8 @@ function buildMemberForm(fd){
       phone: fd.get('phone'),
       email: fd.get('email'),
       website: fd.get('website'),
-      description: fd.get('description')
+      description: fd.get('description'),
+      status: fd.get('status')
     },
     file: fd.get('image') && fd.get('image').size ? fd.get('image') : null
   };
@@ -119,7 +140,8 @@ function buildYouthHubForm(fd){
       eligibility: fd.get('eligibility'),
       deadline: fd.get('deadline'),
       description: fd.get('description'),
-      link: fd.get('link')
+      link: fd.get('link'),
+      status: fd.get('status')
     },
     file: null
   };
@@ -176,29 +198,84 @@ function wireCollection(cms, name, rowFn, formFn){
   var listEl = document.querySelector('.admin-list[data-list="'+name+'"]');
   var form = document.querySelector('form[data-add="'+name+'"]');
   if (!listEl) return;
+  var editingId = null;
+  var submitBtn = form && form.querySelector('[type="submit"]');
+  var titleEl = form && form.querySelector('h3');
+  var defaultSubmitText = submitBtn ? submitBtn.textContent : '';
+  var defaultTitle = titleEl ? titleEl.textContent : '';
+  var imageInput = form && form.querySelector('input[type="file"]');
+  var imageRequired = imageInput ? imageInput.required : false;
+  var cancelBtn = null;
+  if (form) {
+    cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'btn btn--gold';
+    cancelBtn.textContent = 'Cancel edit';
+    cancelBtn.hidden = true;
+    form.appendChild(cancelBtn);
+  }
+
   cms.listItems(name, function(items){
     listEl.innerHTML = items.length ? '' : '<p class="admin-empty">Nothing here yet.</p>';
     items.forEach(function(item){
       var row = document.createElement('div');
       row.className = 'admin-row';
       row.innerHTML = rowFn(item) +
-        '<div class="actions"><button type="button" data-del class="danger">Delete</button></div>';
+        '<div class="actions"><button type="button" data-edit>Edit</button>' +
+        '<button type="button" data-del class="danger">Delete</button></div>';
+      row.querySelector('[data-edit]').addEventListener('click', function(){
+        if (!form) return;
+        editingId = item.id;
+        Array.prototype.forEach.call(form.elements, function(field){
+          if (!field.name || field.type === 'file') return;
+          if (Object.prototype.hasOwnProperty.call(item, field.name)) field.value = item[field.name] == null ? '' : item[field.name];
+        });
+        if (imageInput) imageInput.required = false;
+        if (submitBtn) submitBtn.textContent = 'Save changes';
+        if (titleEl) titleEl.textContent = 'Edit item';
+        cancelBtn.hidden = false;
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
       row.querySelector('[data-del]').addEventListener('click', async function(){
         if (!confirm('Delete this item?')) return;
-        await cms.deleteItem(name, item.id);
+        var result = await cms.deleteItem(name, item.id);
+        if (!result.ok) window.nabaToast ? window.nabaToast(result.message) : alert(result.message);
       });
       listEl.appendChild(row);
     });
   });
+
   if (form){
+    cancelBtn.addEventListener('click', function(){
+      editingId = null;
+      form.reset();
+      if (imageInput) imageInput.required = imageRequired;
+      if (submitBtn) submitBtn.textContent = defaultSubmitText;
+      if (titleEl) titleEl.textContent = defaultTitle;
+      cancelBtn.hidden = true;
+      var msgEl = form.querySelector('[data-msg]');
+      msgEl.className = 'admin-msg';
+      msgEl.textContent = '';
+    });
     form.addEventListener('submit', async function(e){
       e.preventDefault();
       var msgEl = form.querySelector('[data-msg]');
-      msgEl.className = 'admin-msg'; msgEl.textContent = 'Publishing…';
+      msgEl.className = 'admin-msg'; msgEl.textContent = editingId ? 'Saving…' : 'Publishing…';
       var fd = new FormData(form);
       var built = formFn(fd);
-      var res = await cms.addItem(name, built.data, built.file);
-      if (res.ok){ msgEl.className = 'admin-msg ok'; msgEl.textContent = 'Published.'; form.reset(); }
+      var res = editingId
+        ? await cms.updateItem(name, editingId, built.data, built.file)
+        : await cms.addItem(name, built.data, built.file);
+      if (res.ok){
+        msgEl.className = 'admin-msg ok';
+        msgEl.textContent = editingId ? 'Changes saved.' : 'Published.';
+        editingId = null;
+        form.reset();
+        if (imageInput) imageInput.required = imageRequired;
+        if (submitBtn) submitBtn.textContent = defaultSubmitText;
+        if (titleEl) titleEl.textContent = defaultTitle;
+        cancelBtn.hidden = true;
+      }
       else { msgEl.className = 'admin-msg err'; msgEl.textContent = res.message; }
     });
   }
@@ -217,12 +294,19 @@ function wireReadOnly(cms, name, rowFn){
         (item.status !== 'approved' && name === 'volunteerApplications' ? '<button type="button" data-approve style="color:#1a7a34;">Approve</button>' : '') +
         '<button type="button" data-del class="danger">Delete</button></div>';
       var reviewBtn = row.querySelector('[data-review]');
-      if (reviewBtn) reviewBtn.addEventListener('click', function(){ cms.updateItem(name, item.id, { status: 'reviewed' }); });
+      if (reviewBtn) reviewBtn.addEventListener('click', async function(){
+        var result = await cms.updateItem(name, item.id, { status: 'reviewed' });
+        if (!result.ok) window.nabaToast ? window.nabaToast(result.message) : alert(result.message);
+      });
       var approveBtn = row.querySelector('[data-approve]');
-      if (approveBtn) approveBtn.addEventListener('click', function(){ cms.updateItem(name, item.id, { status: 'approved' }); });
+      if (approveBtn) approveBtn.addEventListener('click', async function(){
+        var result = await cms.updateItem(name, item.id, { status: 'approved' });
+        if (!result.ok) window.nabaToast ? window.nabaToast(result.message) : alert(result.message);
+      });
       row.querySelector('[data-del]').addEventListener('click', async function(){
         if (!confirm('Delete this submission?')) return;
-        await cms.deleteItem(name, item.id);
+        var result = await cms.deleteItem(name, item.id);
+        if (!result.ok) window.nabaToast ? window.nabaToast(result.message) : alert(result.message);
       });
       listEl.appendChild(row);
     });
@@ -245,7 +329,8 @@ function wireNewsletter(cms){
         '<div class="actions"><button type="button" data-del class="danger">Delete</button></div>';
       row.querySelector('[data-del]').addEventListener('click', async function(){
         if (!confirm('Remove subscriber?')) return;
-        await cms.deleteItem('newsletterSignups', item.id);
+        var result = await cms.deleteItem('newsletterSignups', item.id);
+        if (!result.ok) window.nabaToast ? window.nabaToast(result.message) : alert(result.message);
       });
       listEl.appendChild(row);
     });
@@ -269,11 +354,17 @@ function wireNewsletter(cms){
 
 /* ---------------- Boot ---------------- */
 (async function(){
-  var cms = await waitForCMS();
-  if (!cms.isEnabled()){ showSetup(); return; }
-  showLogin(cms);
-  cms.onAuthChange(function(user){
-    if (user) showDashboard(cms, user);
-    else showLogin(cms);
-  });
+  try {
+    var cms = await waitForCMS();
+    if (!cms.isEnabled()){ showSetup(); return; }
+    showLogin(cms);
+    cms.onAuthChange(function(user){
+      if (user) showDashboard(cms, user);
+      else showLogin(cms);
+    });
+  } catch (error) {
+    root.innerHTML = '<div class="admin-setup"><h1>Admin could not start</h1><p></p></div>';
+    root.querySelector('p').textContent = error.message;
+    console.error('[NABA Admin] Startup failed:', error);
+  }
 })();

@@ -139,20 +139,37 @@
 
   <template id="tpl-dashboard">
     <div class="admin-topbar">
-      <div><strong>NABA Staff Admin</strong> <span class="who" id="whoami"></span></div>
+      <div>
+        <strong>NABA Staff Admin</strong>
+        <span class="who" id="whoami"></span>
+        <span id="dbStatusBadge" style="margin-left:10px;font-size:.75rem;padding:2px 8px;border-radius:20px;background:#e8f5e9;color:#2e7d32;font-weight:700;">&#x25CF; Connecting…</span>
+      </div>
       <button class="btn btn--gold rippleBtn" id="logoutBtn" style="padding:8px 16px;">Sign out</button>
     </div>
     <div class="admin-shell">
-      <div class="admin-tabs" id="adminTabs">
-        <button class="admin-tab active" data-panel="events">Events</button>
-        <button class="admin-tab" data-panel="news">News</button>
-        <button class="admin-tab" data-panel="gallery">Gallery</button>
-        <button class="admin-tab" data-panel="members">Directory / Members</button>
-        <button class="admin-tab" data-panel="youthHub">Youth Hub</button>
-        <button class="admin-tab" data-panel="volunteerApplications">Volunteer Applications</button>
-        <button class="admin-tab" data-panel="partnerEnquiries">Partner Enquiries</button>
-        <button class="admin-tab" data-panel="contactMessages">Contact Messages</button>
-        <button class="admin-tab" data-panel="newsletterSignups">Newsletter</button>
+      <!-- Admin tab groups: organised by function so all tabs are always visible -->
+      <div class="admin-tab-groups" id="adminTabs">
+        <!-- Group 1: Content -->
+        <div class="admin-tab-group">
+          <span class="admin-tab-group-label">Content</span>
+          <button class="admin-tab active" data-panel="events">📅 Events</button>
+          <button class="admin-tab" data-panel="news">📰 News</button>
+          <button class="admin-tab" data-panel="gallery">🖼 Gallery</button>
+          <button class="admin-tab" data-panel="youthHub">🎓 Youth Hub</button>
+        </div>
+        <!-- Group 2: Directory -->
+        <div class="admin-tab-group">
+          <span class="admin-tab-group-label">Directory</span>
+          <button class="admin-tab" data-panel="members">👥 Members &amp; Businesses</button>
+        </div>
+        <!-- Group 3: Submissions -->
+        <div class="admin-tab-group">
+          <span class="admin-tab-group-label">Inbox</span>
+          <button class="admin-tab" data-panel="volunteerApplications">🙋 Volunteers</button>
+          <button class="admin-tab" data-panel="partnerEnquiries">🤝 Partners</button>
+          <button class="admin-tab" data-panel="contactMessages">✉️ Messages</button>
+          <button class="admin-tab" data-panel="newsletterSignups">📧 Newsletter</button>
+        </div>
       </div>
 
       <div class="admin-panel active" data-panel="events">

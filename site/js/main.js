@@ -574,21 +574,42 @@
      GENERIC FORM SUBMIT → SUCCESS + TOAST + BACKEND
      ============================================================== */
   document.querySelectorAll('form[data-form]').forEach(function (form) {
-    form.addEventListener('submit', function (e) {
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
       var msg = form.querySelector('.success-msg');
       var collection = form.dataset.collection;
-      if (collection && window.nabaCMS) {
+      if (!collection) return;
+      if (!window.nabaCMS) {
+        toast('This form is temporarily unavailable. Please try again later.');
+        return;
+      }
+
+      var submitButton = form.querySelector('[type="submit"]');
+      if (submitButton) submitButton.disabled = true;
+      try {
         var data = {};
         new FormData(form).forEach(function (v, k) {
           if (typeof v === 'string') data[k] = v;
         });
-        window.nabaCMS.submitPublic(collection, data);
+        var result = await window.nabaCMS.submitPublic(collection, data);
+        if (!result.ok) throw new Error(result.message || 'The form could not be submitted.');
+        if (msg) {
+          msg.textContent = 'Submitted — thank you!';
+          msg.classList.add('show');
+        }
+        var t = window.NABA_I18N ? window.NABA_I18N.t('contact.success') : 'Submitted — thank you!';
+        toast(t);
+        form.reset();
+      } catch (error) {
+        console.error('[NABA] Form submission failed:', error);
+        if (msg) {
+          msg.textContent = 'Your submission could not be sent. Please try again.';
+          msg.classList.add('show');
+        }
+        toast('Your submission could not be sent. Please try again.');
+      } finally {
+        if (submitButton) submitButton.disabled = false;
       }
-      if (msg) msg.classList.add('show');
-      var t = window.NABA_I18N ? window.NABA_I18N.t('contact.success') : 'Submitted — thank you!';
-      toast(t);
-      form.reset();
     });
   });
 

@@ -94,22 +94,53 @@
           '</a>' +
           '<ul class="nav__links" id="nav-links">' +
             navLink('./', 'Home', 'nav.home') +
-            navLink('directory.html', 'Community', 'nav.community') +
-            navLink('events.html', 'Events', 'nav.events') +
-            navLink('news.html', 'News', 'nav.news') +
-            navLink('about.html', 'About Us', 'nav.about') +
-            navLink('volunteer.html', 'Get Involved', 'nav.involved') +
-            navLink('cuisine.html', 'Cuisine', 'nav.cuisine') +
-            navLink('contact.html', 'Contact Us', 'nav.contact') +
+
+            /* Community dropdown */
             '<li class="has-dropdown">' +
-              '<a href="#" aria-expanded="false" data-i18n="nav.more">More &#x25BE;</a>' +
+              '<a href="directory.html" aria-expanded="false" data-i18n="nav.community">Community &#x25BE;</a>' +
               '<div class="dropdown" role="menu">' +
-                '<a href="youth-hub.html" role="menuitem" data-i18n="nav.youth">Youth Hub</a>' +
-                '<a href="impact.html" role="menuitem" data-i18n="nav.impact">Impact Tree</a>' +
-                '<a href="gallery.html" role="menuitem">Photo Gallery</a>' +
-                '<a href="legacy.html" role="menuitem">Legacy of Sheku Bayoh</a>' +
+                '<a href="directory.html" role="menuitem">Community Directory</a>' +
+                '<a href="embassy.html" role="menuitem">Embassies &amp; Consulates</a>' +
+                '<a href="accessibility.html" role="menuitem">Useful Contacts</a>' +
+                '<a href="useful-information.html" role="menuitem">Useful Information</a>' +
+                '<a href="cuisine.html" role="menuitem">Black Businesses Scotland</a>' +
               '</div>' +
             '</li>' +
+
+            navLink('events.html', 'Events', 'nav.events') +
+
+            /* Activities dropdown */
+            '<li class="has-dropdown">' +
+              '<a href="activities.html" aria-expanded="false" data-i18n="nav.activities">Activities &#x25BE;</a>' +
+              '<div class="dropdown" role="menu">' +
+                '<a href="activities.html" role="menuitem">Our Activities</a>' +
+                '<a href="volunteer.html" role="menuitem">Volunteering</a>' +
+                '<a href="impact.html" role="menuitem">Impact Tree</a>' +
+                '<a href="youth-hub.html" role="menuitem">Youth Hub</a>' +
+              '</div>' +
+            '</li>' +
+
+            /* News dropdown */
+            '<li class="has-dropdown">' +
+              '<a href="news.html" aria-expanded="false" data-i18n="nav.news">News &#x25BE;</a>' +
+              '<div class="dropdown" role="menu">' +
+                '<a href="news.html" role="menuitem">News &amp; Updates</a>' +
+                '<a href="gallery.html" role="menuitem">Photo Gallery</a>' +
+              '</div>' +
+            '</li>' +
+
+            /* About dropdown */
+            '<li class="has-dropdown">' +
+              '<a href="about.html" aria-expanded="false" data-i18n="nav.about">About Us &#x25BE;</a>' +
+              '<div class="dropdown" role="menu">' +
+                '<a href="about.html" role="menuitem">About NABA</a>' +
+                '<a href="legacy.html" role="menuitem">Legacy of Sheku Bayoh</a>' +
+                '<a href="safeguarding.html" role="menuitem">Safeguarding</a>' +
+                '<a href="privacy.html" role="menuitem">Privacy Policy</a>' +
+              '</div>' +
+            '</li>' +
+
+            navLink('contact.html', 'Contact Us', 'nav.contact') +
           '</ul>' +
           '<div class="nav__actions">' +
             '<button class="icon-btn" id="searchBtn" aria-label="Search the site" type="button"></button>' +

@@ -53,15 +53,20 @@
           <li><a href="index.html">Home</a></li>
           <li><a href="directory.html">Community</a></li>
           <li><a href="events.html">Events</a></li>
+          <li><a href="activities.html">Activities</a></li>
           <li><a href="news.html">News</a></li>
           <li><a href="about.html">About Us</a></li>
-          <li><a href="volunteer.html">Volunteering</a></li>
-          <li><a href="cuisine.html">Cuisine</a></li>
+          <li><a href="embassy.html">Embassies</a></li>
+          <li><a href="useful-information.html">Useful Contacts</a></li>
           <li><a href="contact.html">Contact Us</a></li>
           <li class="has-dropdown"><a href="youth-hub.html">More ▾</a>
             <div class="dropdown">
               <a href="youth-hub.html">Youth Hub (New)</a>
+              <a href="cuisine.html">African Cuisine</a>
+              <a href="volunteer.html">Get Involved</a>
               <a href="impact.html">Impact Tree</a>
+              <a href="gallery.html">Photo Gallery</a>
+              <a href="legacy.html">Legacy of Sheku Bayoh</a>
             </div>
           </li>
         </ul>
@@ -134,20 +139,37 @@
 
   <template id="tpl-dashboard">
     <div class="admin-topbar">
-      <div><strong>NABA Staff Admin</strong> <span class="who" id="whoami"></span></div>
+      <div>
+        <strong>NABA Staff Admin</strong>
+        <span class="who" id="whoami"></span>
+        <span id="dbStatusBadge" style="margin-left:10px;font-size:.75rem;padding:2px 8px;border-radius:20px;background:#e8f5e9;color:#2e7d32;font-weight:700;">&#x25CF; Connecting…</span>
+      </div>
       <button class="btn btn--gold rippleBtn" id="logoutBtn" style="padding:8px 16px;">Sign out</button>
     </div>
     <div class="admin-shell">
-      <div class="admin-tabs" id="adminTabs">
-        <button class="admin-tab active" data-panel="events">Events</button>
-        <button class="admin-tab" data-panel="news">News</button>
-        <button class="admin-tab" data-panel="gallery">Gallery</button>
-        <button class="admin-tab" data-panel="members">Directory / Members</button>
-        <button class="admin-tab" data-panel="youthHub">Youth Hub</button>
-        <button class="admin-tab" data-panel="volunteerApplications">Volunteer Applications</button>
-        <button class="admin-tab" data-panel="partnerEnquiries">Partner Enquiries</button>
-        <button class="admin-tab" data-panel="contactMessages">Contact Messages</button>
-        <button class="admin-tab" data-panel="newsletterSignups">Newsletter</button>
+      <!-- Admin tab groups: organised by function so all tabs are always visible -->
+      <div class="admin-tab-groups" id="adminTabs">
+        <!-- Group 1: Content -->
+        <div class="admin-tab-group">
+          <span class="admin-tab-group-label">Content</span>
+          <button class="admin-tab active" data-panel="events">📅 Events</button>
+          <button class="admin-tab" data-panel="news">📰 News</button>
+          <button class="admin-tab" data-panel="gallery">🖼 Gallery</button>
+          <button class="admin-tab" data-panel="youthHub">🎓 Youth Hub</button>
+        </div>
+        <!-- Group 2: Directory -->
+        <div class="admin-tab-group">
+          <span class="admin-tab-group-label">Directory</span>
+          <button class="admin-tab" data-panel="members">👥 Members &amp; Businesses</button>
+        </div>
+        <!-- Group 3: Submissions -->
+        <div class="admin-tab-group">
+          <span class="admin-tab-group-label">Inbox</span>
+          <button class="admin-tab" data-panel="volunteerApplications">🙋 Volunteers</button>
+          <button class="admin-tab" data-panel="partnerEnquiries">🤝 Partners</button>
+          <button class="admin-tab" data-panel="contactMessages">✉️ Messages</button>
+          <button class="admin-tab" data-panel="newsletterSignups">📧 Newsletter</button>
+        </div>
       </div>
 
       <div class="admin-panel active" data-panel="events">
@@ -156,8 +178,8 @@
             <h3>Add event</h3>
             <div class="field"><label>Title</label><input name="title" required
                 placeholder="e.g. African Cultural Night"></div>
-            <div class="field"><label>Date (e.g. 14 Apr 2026)</label><input name="date"
-                placeholder="e.g. 24 Oct 2026, 6:00 PM"></div>
+            <div class="field"><label>Event date</label><input type="date" name="date" required></div>
+            <div class="field"><label>End date (optional)</label><input type="date" name="end_date"></div>
             <div class="field"><label>Location</label><input name="location"
                 placeholder="e.g. Parkhead Schoolhouse, Glasgow"></div>
             <div class="field"><label>Category</label><input name="category"
@@ -166,6 +188,7 @@
                 placeholder="Full event details..."></textarea></div>
             <div class="field"><label>Ticket / RSVP Link (optional)</label><input name="link" placeholder="https://...">
             </div>
+            <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Publish event</button>
             <div class="admin-msg" data-msg></div>
           </form>
@@ -187,6 +210,7 @@
             <div class="field"><label>Full Article Body</label><textarea name="body"
                 placeholder="Full news content..."></textarea></div>
             <div class="field"><label>Photo</label><input type="file" name="image" accept="image/*"></div>
+            <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Publish post</button>
             <div class="admin-msg" data-msg></div>
           </form>
@@ -205,6 +229,7 @@
             <div class="field"><label>Category / Event</label><input name="category"
                 placeholder="e.g. Events, Culture, Workshops"></div>
             <div class="field"><label>Photo</label><input type="file" name="image" accept="image/*" required></div>
+            <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Add to gallery</button>
             <div class="admin-msg" data-msg></div>
           </form>
@@ -243,6 +268,7 @@
             <div class="field"><label>Description</label><textarea name="description"
                 placeholder="About the business or service..."></textarea></div>
             <div class="field"><label>Logo / Photo</label><input type="file" name="image" accept="image/*"></div>
+            <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Add to directory</button>
             <div class="admin-msg" data-msg></div>
           </form>
@@ -276,6 +302,7 @@
             <div class="field"><label>Description</label><textarea name="description"
                 placeholder="Details and how to join..."></textarea></div>
             <div class="field"><label>Application / Info Link</label><input name="link" placeholder="https://..."></div>
+            <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Publish opportunity</button>
             <div class="admin-msg" data-msg></div>
           </form>

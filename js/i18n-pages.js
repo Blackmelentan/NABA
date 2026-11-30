@@ -44,11 +44,11 @@
       pt: { bcVol:'Voluntariado', volEyebrow:'Voluntariado e parcerias', volH1:'Voluntários procurados', volLead:'Faça a diferença e apoie a comunidade.' }
     },
     cuisine: {
-      en: { bcCuisine:'Cuisine', cuisineEyebrow:'Cuisine', cuisineH1:'Taste the community', cuisineLead:'Food and drink partners across Glasgow and Edinburgh.' },
-      fr: { bcCuisine:'Cuisine', cuisineEyebrow:'Cuisine', cuisineH1:'Goûtez la communauté', cuisineLead:'Partenaires food & drink à Glasgow et Édimbourg.' },
-      es: { bcCuisine:'Cocina', cuisineEyebrow:'Cocina', cuisineH1:'Sabor comunitario', cuisineLead:'Socios gastronómicos en Glasgow y Edimburgo.' },
-      ar: { bcCuisine:'المطبخ', cuisineEyebrow:'المطبخ', cuisineH1:'ذوق المجتمع', cuisineLead:'شركاء طعام في Glasgow وEdinburgh.' },
-      pt: { bcCuisine:'Cozinha', cuisineEyebrow:'Cozinha', cuisineH1:'Sabores da comunidade', cuisineLead:'Parceiros em Glasgow e Edimburgo.' }
+      en: { bcCuisine:'Black Businesses in Scotland', cuisineEyebrow:'Black Businesses in Scotland', cuisineH1:'Black businesses in Scotland', cuisineLead:'African and Caribbean restaurants, supermarkets, and community shops across Scotland.' },
+      fr: { bcCuisine:'Entreprises noires en Écosse', cuisineEyebrow:'Entreprises noires en Écosse', cuisineH1:'Entreprises noires en Écosse', cuisineLead:'Restaurants, épiceries et commerces africains et caribéens en Écosse.' },
+      es: { bcCuisine:'Negocios negros en Escocia', cuisineEyebrow:'Negocios negros en Escocia', cuisineH1:'Negocios negros en Escocia', cuisineLead:'Restaurantes, supermercados y tiendas africanas y caribeñas en Escocia.' },
+      ar: { bcCuisine:'الأعمال السوداء في اسكتلندا', cuisineEyebrow:'الأعمال السوداء في اسكتلندا', cuisineH1:'الأعمال السوداء في اسكتلندا', cuisineLead:'مطاعم ومتاجر أفريقية وكاريبية في جميع أنحاء اسكتلندا.' },
+      pt: { bcCuisine:'Negócios negros na Escócia', cuisineEyebrow:'Negócios negros na Escócia', cuisineH1:'Negócios negros na Escócia', cuisineLead:'Restaurantes, mercados e lojas africanas e caribenhas na Escócia.' }
     },
     youth: {
       en: { bcYouth:'Youth Hub', youthPageEyebrow:'Youth Hub', youthPageH1:'Built for the next generation', youthPageLead:'Mentorship, resources and funding routes for young people.' },

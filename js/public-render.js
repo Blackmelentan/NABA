@@ -85,24 +85,45 @@ async function renderGallery(cms){
 }
 
 async function renderMembers(cms){
-  var grid = document.getElementById('dirGrid');
+  var grid = document.getElementById('dirGrid') || document.getElementById('bizGrid');
   if (!grid) return;
   var items = await cms.fetchPublic('members');
-    document.querySelectorAll('.dir-card[data-dynamic]').forEach(function(n){ n.remove(); });
+  var isBizGrid = grid.id === 'bizGrid';
+    document.querySelectorAll('[data-dynamic-member]').forEach(function(n){ n.remove(); });
     items.forEach(function(m){
-      var img = m.image_url || m.imageUrl;
+      var img = m.image_url || m.imageUrl || 'assets/food-spread.jpg';
       var el = document.createElement('div');
-      el.className = 'dir-card card reveal in';
-      el.setAttribute('data-dynamic','1');
-      el.innerHTML =
-        (img ? '<div class="dir-card__img"><img src="'+escapeAttr(img)+'" alt="'+escapeAttr(m.name||'')+'"></div>' : '') +
-        '<div class="dir-card__body">' +
-        '<span class="tag">'+escapeHtml(m.category||'Business')+'</span>' +
-        '<h3>'+escapeHtml(m.name||'Untitled')+'</h3>' +
-        '<p>'+escapeHtml(m.description||'')+'</p>' +
-        (m.location ? '<p class="muted" style="font-size:0.8rem;">📍 '+escapeHtml(m.location)+'</p>' : '') +
-        (m.website ? '<p style="margin-top:8px;"><a href="'+escapeAttr(m.website)+'" target="_blank" rel="noopener" class="link-btn">Visit Website →</a></p>' : '') +
-        '</div>';
+      if (isBizGrid) {
+        el.className = 'biz-card';
+        el.setAttribute('data-dynamic-member','1');
+        el.innerHTML =
+          '<div class="biz-card__img">' +
+          '<img src="'+escapeAttr(img)+'" alt="'+escapeAttr(m.name||'')+'" loading="lazy">' +
+          (m.location ? '<span class="biz-card__badge">'+escapeHtml(m.location)+'</span>' : '') +
+          '</div>' +
+          '<div class="biz-card__body">' +
+          '<div>' +
+          '<div class="biz-card__tags"><span class="biz-tag">'+escapeHtml(m.category||'Business')+'</span></div>' +
+          '<h3 class="biz-card__title">'+escapeHtml(m.name||'Untitled')+'</h3>' +
+          '<p class="biz-card__desc">'+escapeHtml(m.description||'')+'</p>' +
+          '</div>' +
+          '<div class="biz-card__actions">' +
+          (m.phone ? '<a class="biz-btn biz-btn--primary" href="tel:'+escapeAttr(m.phone.replace(/\s+/g,''))+'"><span>Call '+escapeHtml(m.phone)+'</span></a>' : '') +
+          (m.website ? '<a class="biz-btn" href="'+escapeAttr(m.website)+'" target="_blank" rel="noopener"><span>Website &rarr;</span></a>' : '') +
+          '</div></div>';
+      } else {
+        el.className = 'dir-card card reveal in';
+        el.setAttribute('data-dynamic-member','1');
+        el.innerHTML =
+          (img ? '<div class="dir-card__img"><img src="'+escapeAttr(img)+'" alt="'+escapeAttr(m.name||'')+'"></div>' : '') +
+          '<div class="dir-card__body">' +
+          '<span class="tag">'+escapeHtml(m.category||'Business')+'</span>' +
+          '<h3>'+escapeHtml(m.name||'Untitled')+'</h3>' +
+          '<p>'+escapeHtml(m.description||'')+'</p>' +
+          (m.location ? '<p class="muted" style="font-size:0.8rem;">'+escapeHtml(m.location)+'</p>' : '') +
+          (m.website ? '<p style="margin-top:8px;"><a href="'+escapeAttr(m.website)+'" target="_blank" rel="noopener" class="link-btn">Visit Website &rarr;</a></p>' : '') +
+          '</div>';
+      }
       grid.prepend(el);
     });
 }

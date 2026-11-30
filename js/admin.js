@@ -45,6 +45,20 @@ function showDashboard(cms, user){
   document.getElementById('whoami').textContent = '— ' + (user.email || '');
   document.getElementById('logoutBtn').addEventListener('click', function(){ cms.logout(); location.reload(); });
 
+  /* Supabase connection status badge */
+  var badge = document.getElementById('dbStatusBadge');
+  if (badge) {
+    if (cms.isLive && cms.isLive()) {
+      badge.textContent = '● Live (Supabase)';
+      badge.style.background = '#e8f5e9';
+      badge.style.color = '#2e7d32';
+    } else {
+      badge.textContent = '◎ Local Mode';
+      badge.style.background = '#fff3e0';
+      badge.style.color = '#e65100';
+    }
+  }
+
   document.getElementById('adminTabs').addEventListener('click', function(e){
     var btn = e.target.closest('.admin-tab');
     if (!btn) return;
