@@ -97,13 +97,12 @@
 
             /* Community dropdown */
             '<li class="has-dropdown">' +
-              '<a href="directory.html" aria-expanded="false" data-i18n="nav.community">Community &#x25BE;</a>' +
+              '<a href="directory.html" aria-expanded="false" data-i18n="nav.community">Community</a>' +
               '<div class="dropdown" role="menu">' +
                 '<a href="directory.html" role="menuitem">Community Directory</a>' +
+                '<a href="cuisine.html" role="menuitem">Black Businesses in Scotland</a>' +
                 '<a href="embassy.html" role="menuitem">Embassies &amp; Consulates</a>' +
-                '<a href="accessibility.html" role="menuitem">Useful Contacts</a>' +
-                '<a href="useful-information.html" role="menuitem">Useful Information</a>' +
-                '<a href="cuisine.html" role="menuitem">Black Businesses Scotland</a>' +
+                '<a href="useful-information.html" role="menuitem">Useful Contacts</a>' +
               '</div>' +
             '</li>' +
 
@@ -111,7 +110,7 @@
 
             /* Activities dropdown */
             '<li class="has-dropdown">' +
-              '<a href="activities.html" aria-expanded="false" data-i18n="nav.activities">Activities &#x25BE;</a>' +
+              '<a href="activities.html" aria-expanded="false" data-i18n="nav.activities">Activities</a>' +
               '<div class="dropdown" role="menu">' +
                 '<a href="activities.html" role="menuitem">Our Activities</a>' +
                 '<a href="volunteer.html" role="menuitem">Volunteering</a>' +
@@ -122,7 +121,7 @@
 
             /* News dropdown */
             '<li class="has-dropdown">' +
-              '<a href="news.html" aria-expanded="false" data-i18n="nav.news">News &#x25BE;</a>' +
+              '<a href="news.html" aria-expanded="false" data-i18n="nav.news">News</a>' +
               '<div class="dropdown" role="menu">' +
                 '<a href="news.html" role="menuitem">News &amp; Updates</a>' +
                 '<a href="gallery.html" role="menuitem">Photo Gallery</a>' +
@@ -131,11 +130,12 @@
 
             /* About dropdown */
             '<li class="has-dropdown">' +
-              '<a href="about.html" aria-expanded="false" data-i18n="nav.about">About Us &#x25BE;</a>' +
+              '<a href="about.html" aria-expanded="false" data-i18n="nav.about">About Us</a>' +
               '<div class="dropdown" role="menu">' +
                 '<a href="about.html" role="menuitem">About NABA</a>' +
                 '<a href="legacy.html" role="menuitem">Legacy of Sheku Bayoh</a>' +
                 '<a href="safeguarding.html" role="menuitem">Safeguarding</a>' +
+                '<a href="accessibility.html" role="menuitem">Accessibility</a>' +
                 '<a href="privacy.html" role="menuitem">Privacy Policy</a>' +
               '</div>' +
             '</li>' +
@@ -143,9 +143,15 @@
             navLink('contact.html', 'Contact Us', 'nav.contact') +
           '</ul>' +
           '<div class="nav__actions">' +
-            '<button class="icon-btn" id="searchBtn" aria-label="Search the site" type="button"></button>' +
-            '<button class="icon-btn" id="langBtn" aria-label="Change language" type="button" data-lang="en"></button>' +
-            '<a class="icon-btn" href="login.html" id="accountBtn" aria-label="My account"></a>' +
+            '<button class="icon-btn" id="searchBtn" aria-label="Search the site" type="button">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="5.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M16 16L21 21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>' +
+            '</button>' +
+            '<button class="icon-btn" id="langBtn" aria-label="Change language" type="button" data-lang="en">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.8 2.9 4.3 5.9 4.3 9S14.8 18.1 12 21c-2.8-2.9-4.3-5.9-4.3-9S9.2 5.9 12 3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>' +
+            '</button>' +
+            '<a class="icon-btn" href="login.html" id="accountBtn" aria-label="My account">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5 19c1.6-3.1 4.1-4.7 7-4.7s5.4 1.6 7 4.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>' +
+            '</a>' +
             '<button class="nav__toggle" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links" type="button">' +
               '<span></span>' +
             '</button>' +
@@ -277,7 +283,7 @@
             '<ul>' +
               '<li><a href="volunteer.html">Get Involved</a></li>' +
               '<li><a href="volunteer.html#careers">Careers &amp; Vacancies</a></li>' +
-              '<li><a href="cuisine.html">Cuisine</a></li>' +
+              '<li><a href="cuisine.html">Black Businesses in Scotland</a></li>' +
               '<li><a href="contact.html">Contact us</a></li>' +
               '<li><a href="tel:07990753498">07990 753 498</a></li>' +
               '<li><a href="mailto:admin@nabaorg.uk">admin@nabaorg.uk</a></li>' +

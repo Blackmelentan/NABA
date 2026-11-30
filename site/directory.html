@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -414,9 +414,9 @@
     var suppliedCommunityNames = ['Association of Africans in Scotland','African Caribbean Society of Scotland','Passion4Fusion','African Challenge Scotland','Baba Yangu Foundation','African Women\'s Network','Hwupenyu Health & Wellbeing Project','KWISA - African Women In Scotland Association','African Council','JOM Charity','East African Communities In Scotland','Black Alliance Scotland','African Women\'s Group Scotland','Africa on the Ball','African Relief Support','African Muslim Forum','African Collaboration Group','Powerful African Women of Ayrshire','South African Children\'s Charitable Trust','One Community Scotland','Jasmin & Khadija','Radiant & Brighter','Micheal and Pheona Matovu','Black Professionals United Kingdom','Datakirk','Mwamba','African And Caribbean Christian Fellowship Scotland','Next Step Initiative','Central Scotland African Union','Renfrewshire Effort to Empower Minorities (REEM)','Africa In Motion (AiM) Film Festival Ltd','Hope Amplified','Sunrise Africa Relief Limited','Aberdeen Black Ethnic Women Service (ABEWS)','African and Caribbean - Aberdeen','Aberdeen Ethnic Minority Women\'s Group CIC','African and Caribbean Elders Scotland (ACES)','African Lanarkshire For Mental Health','Information And Learning Project (ILFA Project)','Afreshe Limited','AfricAlba','Together for Better Life','Oromo Community in Scotland','Ethiopian Community in Scotland Charity Organisation','Inyange Children & Community Project (ICCP)','Unheard Voices Africa','Life and Spirit Arena - Assembly of God Glasgow','Afro-Scot Relief Project','Igbo Welfare Union, Glasgow','African Connect','Gambian Community in Edinburgh','Gambians In Scotland Community Association (GAMSCA)','Justice For Shekou Bayoh Campaign','Scottish Refugee Council','Calderglen and Community Educational Trust (Project Africa)','The Royal Society of Edinburgh (RSE)','Scottish African Business Association (SABA)','The South East Integration Network (SEIN)','Sharpen Her','West Lothian African Women\'s Network','The Network of African Women Environmentalists (NAWE)','Africans in Ayrshire (AIA)','Ubuntu Scotland','Afro-Caribbean','African Scots Ethnic Minority (ASEM)','Holyword City Church','African Social Workers Scotland (ASWS)','Sciotdec','Saltire and Alam','Project Esperanza','RISE Forth Valley','AROS','UASC Team in Aberdeenshire','Nigeran Community West Lothian','Move Forward Movement','Sierra Leone Association Scotland','Tempo Community CIC','Fantanka Diaspora','Linknet Mentoring LTD','Jambo Radio','BoobooCandy','Health Influencing Senior Officer','Prostate Cancer UK'];
     suppliedCommunityNames.forEach(function(title){ if(!communityData.some(function(i){return i.title.toLowerCase()===title.toLowerCase()})) communityData.push({title:title,description:'Community organisation serving African and Black communities in Scotland.',phones:[],emails:[],image:'',categories:['Community Groups'],filterKeys:['community'],location:'Scotland',wpLink:''}); });
     var extraBusinesses = [
-      {title:'Taste of Home',description:'African Restaurant — 136 Nelson Street, Glasgow, G5 8EJ.',phones:['0141 420 1802'],emails:[],image:'assets/food-spread.jpg',categories:['Eating & Cuisine'],filterKeys:['eating'],location:'Glasgow',wpLink:''},
+      {title:'Taste of Home',description:'African Restaurant — 136 Nelson Street, Glasgow, G5 8EJ.',phones:['0141 420 1802'],emails:[],image:'assets/media/food-1.jpeg',categories:['Eating & Cuisine'],filterKeys:['eating'],location:'Glasgow',wpLink:''},
       {title:'Apocom Kitchen',description:'African Cuisine — 1391 Gallowgate, Glasgow.',phones:['0141 588 3518','07490 809 000'],emails:[],image:'assets/media/african-rice-stew.jpg',categories:['Eating & Cuisine'],filterKeys:['eating'],location:'Glasgow',wpLink:''},
-      {title:'NABA Community / G5 Restaurant',description:'African & Caribbean Cuisine — 474 Paisley Road, Kinning Park, Glasgow G5 8RE. Opens 4:00pm.',phones:['0141 389 8056'],emails:[],image:'assets/food-spread.jpg',categories:['Eating & Cuisine'],filterKeys:['eating'],location:'Glasgow',wpLink:'https://feedmeonline.co.uk'},
+      {title:'NABA Community / G5 Restaurant',description:'African \u0026 Caribbean Cuisine — 474 Paisley Road, Kinning Park, Glasgow G5 8RE.',phones:['0141 389 8056'],emails:[],image:'assets/media/african-food-spread-2.jpg',categories:['Eating & Cuisine'],filterKeys:['eating'],location:'Glasgow',wpLink:'https://feedmeonline.co.uk'},
       {title:'MaDeb AFRICA',description:'African, Asian & Caribbean Food Store — www.madebafrica.com',phones:['07799 969 933'],emails:[],image:'assets/media/shop-madeb-africa.jpg',categories:['Retail & Fashion','Shopping & Groceries'],filterKeys:['retail','shopping'],location:'Scotland',wpLink:'https://www.madebafrica.com'},
       {title:'Mighty Barbers & Beauty',description:'Afro-Caribbean Ladies & Gents Cutting, Styling & Braiding.',phones:[],emails:[],image:'assets/media/shop-mighty-barbers-beauty.jpg',categories:['Retail & Fashion'],filterKeys:['retail'],location:'Scotland',wpLink:''}
     ];
@@ -449,7 +449,22 @@
       }
 
       bizGrid.innerHTML = filtered.map(function(item) {
-        var imgSrc = item.image ? item.image : 'assets/food-spread.jpg';
+        var FALLBACKS = {
+          eating: 'assets/media/food-1.jpeg',
+          retail: 'assets/media/AfroScot-Shop-.jpeg',
+          shopping: 'assets/media/Blessed-African-Supermarket-1.jpeg',
+          community: 'assets/media/african-cultural-day.jpg',
+          charity: 'assets/media/Friends-For-All-Project-Charity-.jpeg',
+          health: 'assets/media/Health-and-Wellbeing-Summer-Event-2025.jpg',
+          civic: 'assets/media/outreach-talent-summit-6.jpg',
+          education: 'assets/media/glasgow-council-education-1.jpg',
+          support: 'assets/media/outreach-talent-summit-1.jpg',
+          empowerment: 'assets/media/Cultural-Festival-2026.jpeg',
+          religion: 'assets/media/african-cultural-day.jpg',
+          contact: 'assets/media/aamer-anwar-logo.jpg'
+        };
+        var cat = (item.filterKeys && item.filterKeys[0]) || 'community';
+        var imgSrc = item.image || FALLBACKS[cat] || 'assets/food-spread.jpg';
         var tagsHtml = (item.categories || []).map(function(c) {
           return '<span class="biz-tag">' + c + '</span>';
         }).join('');

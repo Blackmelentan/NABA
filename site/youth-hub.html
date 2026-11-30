@@ -332,20 +332,20 @@
           <div class="tab" data-tab="mentor">I want to mentor</div>
         </div>
 
-        <form class="form-panel active" data-panel="youth" data-form>
-          <div class="field"><label>Full name</label><input type="text" required placeholder="Your name"></div>
-          <div class="field"><label>Age</label><input type="number" min="13" max="25" required placeholder="13–25">
+        <form class="form-panel active" data-panel="youth" data-form data-collection="youthApplications">
+          <div class="field"><label>Full name</label><input type="text" name="name" required placeholder="Your name"></div>
+          <div class="field"><label>Age</label><input type="number" name="age" min="13" max="25" required placeholder="13–25">
           </div>
-          <div class="field"><label>Email</label><input type="email" required placeholder="you@email.com"></div>
+          <div class="field"><label>Email</label><input type="email" name="email" required placeholder="you@email.com"></div>
           <div class="field"><label>What do you need support with?</label>
-            <select>
+            <select name="support_area">
               <option>Education &amp; School</option>
               <option>Career &amp; First Job</option>
               <option>Confidence &amp; Wellbeing</option>
               <option>Starting a Community Project</option>
             </select>
           </div>
-          <div class="field"><label>Tell us a bit about yourself</label><textarea
+          <div class="field"><label>Tell us a bit about yourself</label><textarea name="about"
               placeholder="Optional — anything you'd like your mentor to know"></textarea></div>
           <button type="submit" class="btn btn--solid submit-btn rippleBtn">Request a Mentor</button>
           <div class="success-msg">Thank you — we'll match you with a mentor and be in touch within 5 working days.
@@ -354,11 +354,11 @@
             network.</p>
         </form>
 
-        <form class="form-panel" data-panel="mentor" data-form>
-          <div class="field"><label>Full name</label><input type="text" required placeholder="Your name"></div>
-          <div class="field"><label>Email</label><input type="email" required placeholder="you@email.com"></div>
+        <form class="form-panel" data-panel="mentor" data-form data-collection="mentorApplications">
+          <div class="field"><label>Full name</label><input type="text" name="name" required placeholder="Your name"></div>
+          <div class="field"><label>Email</label><input type="email" name="email" required placeholder="you@email.com"></div>
           <div class="field"><label>Area of expertise</label>
-            <select>
+            <select name="support_area">
               <option>Education &amp; Study Skills</option>
               <option>Career &amp; Industry Guidance</option>
               <option>Entrepreneurship</option>

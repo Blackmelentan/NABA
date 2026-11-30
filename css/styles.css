@@ -179,7 +179,7 @@ body.loaded .hero h1 .word i{animation:wordUp .6s var(--ease) forwards;animation
 }
 .icon-btn{background:none;border:2px solid var(--ink);color:var(--ink);width:38px;height:38px;border-radius:var(--radius-xs);display:flex;align-items:center;justify-content:center;transition:.2s;font-size:.72rem;font-weight:700;}
 .icon-btn:hover{background:var(--ink);color:var(--cream);}
-.icon-btn svg{width:16px;height:16px;display:block;}
+.icon-btn svg{width:20px;height:20px;display:block;stroke:currentColor;fill:none;}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 .nav__toggle{display:none;background:var(--ink);color:var(--cream);border:0;width:44px;height:44px;border-radius:var(--radius-xs);align-items:center;justify-content:center;}
 .nav__toggle span,.nav__toggle span::before,.nav__toggle span::after{content:"";display:block;width:18px;height:2px;background:var(--cream);position:relative;transition:transform var(--dur) var(--ease),opacity var(--dur);}
@@ -635,23 +635,31 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 .media-card p{font-size:.88rem;color:var(--muted);margin:0;}
 
 /* =====================================================================
-   NAV DROPDOWN (More menu for multi-page)
+   NAV DROPDOWN (Blended editorial menu)
    ===================================================================== */
 .has-dropdown{position:relative;}
-.dropdown{position:absolute;top:100%;left:0;background:var(--cream);border:1px solid var(--hairline);border-radius:10px;
-  box-shadow:var(--card-shadow-lift);padding:8px;min-width:190px;opacity:0;pointer-events:none;transform:translateY(6px);transition:.2s;}
-.has-dropdown:hover .dropdown,.has-dropdown:focus-within .dropdown,.has-dropdown.open .dropdown{opacity:1;pointer-events:auto;transform:translateY(10px);}
-.dropdown a{display:block;padding:10px 12px;font-size:.82rem;border-radius:6px;}
-.dropdown a:hover{background:var(--tan);}
+.dropdown{position:absolute;top:100%;left:-8px;background:var(--cream);border:1px solid var(--hairline);
+  border-top:3px solid var(--gold);border-radius:0 0 12px 12px;box-shadow:0 18px 36px rgba(38,28,15,.14);
+  padding:8px;min-width:235px;opacity:0;pointer-events:none;transform:translateY(6px);
+  transition:opacity .18s var(--ease),transform .18s var(--ease);z-index:200;}
+.dropdown::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px;}
+.has-dropdown:hover .dropdown,.has-dropdown:focus-within .dropdown,.has-dropdown.open .dropdown{
+  opacity:1;pointer-events:auto;transform:translateY(0);}
+.dropdown a{display:block;padding:10px 14px;font-size:.86rem;font-weight:600;text-transform:none;
+  letter-spacing:0;border-radius:8px;border-left:3px solid transparent;color:var(--ink);
+  transition:background .15s ease,border-color .15s ease,padding-left .15s ease,color .15s ease;}
+.dropdown a:hover,.dropdown a:focus-visible{background:var(--tan);border-left-color:var(--gold);
+  padding-left:18px;color:var(--espresso);}
 .dropdown a::after{display:none;}
-.has-dropdown > a{display:flex;align-items:center;gap:6px;}
-.has-dropdown > a[aria-expanded="true"]::after{content:"▴";font-size:.78rem;}
-.has-dropdown > a::after{content:"▾";font-size:.78rem;opacity:.8;}
+.has-dropdown > a{display:inline-flex;align-items:center;}
 
 @media(max-width:1180px){
-  .has-dropdown .dropdown{position:static;opacity:1;pointer-events:auto;transform:none;display:none;padding:0 0 0 8px;margin-top:8px;min-width:0;}
+  .has-dropdown .dropdown{position:static;opacity:1;pointer-events:auto;transform:none;display:none;
+    border:0;border-top:0;border-left:2px solid var(--gold);border-radius:0;box-shadow:none;
+    background:transparent;padding:4px 0 6px 12px;margin:2px 0 8px 6px;min-width:0;}
+  .has-dropdown .dropdown::before{display:none;}
   .has-dropdown.open .dropdown{display:block;}
-  .has-dropdown > a::after{content:"▾";}
+  .dropdown a{padding:10px 12px;font-size:.92rem;}
 }
 
 footer.site-footer .footer-brand img{filter:none;}
