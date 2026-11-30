@@ -7,7 +7,7 @@
 
   /* ---- Social links (update when handles confirmed) ---- */
   var SOCIALS = {
-    tiktok:    { url: 'https://www.tiktok.com/@nabacommunity?_r=1&_t=ZN-99x5EKp6R8w', label: 'TikTok' },
+    tiktok:    { url: 'https://www.tiktok.com/@nabacommunity', label: 'TikTok' },
     facebook:  { url: 'https://www.facebook.com/profile.php?id=61578371739909', label: 'Facebook' },
     instagram: { url: 'https://www.instagram.com/nabacommunity/', label: 'Instagram' },
     youtube:   { url: 'https://www.youtube.com/@nabacommunity', label: 'YouTube' }
@@ -134,6 +134,7 @@
     var tickerHidden = tickerCfg.enabled === false ? ' style="display:none;"' : '';
 
     var html =
+      '<a class="skip-link" href="#main">Skip to main content</a>' +
       '<div class="progress-bar" id="progressBar"></div>' +
       '<header class="site-header">' +
 
@@ -142,6 +143,7 @@
         '<div class="ticker">' +
           renderTickerSpans(tickerCfg) +
         '</div>' +
+        '<button type="button" id="tickerPauseBtn" class="ticker-pause" aria-label="Pause announcements" title="Pause announcements">❚❚</button>' +
       '</div>' +
 
       /* Main nav */
@@ -158,46 +160,16 @@
             '</span>' +
           '</a>' +
           '<ul class="nav__links" id="nav-links">' +
-            navLink('./', 'Home', 'nav.home') +
-
-            /* Community dropdown */
-            '<li class="has-dropdown">' +
-              '<a href="directory.html" aria-expanded="false" data-i18n="nav.community">Community</a>' +
-              '<div class="dropdown" role="menu">' +
-                '<a href="directory.html" role="menuitem">Community Directory</a>' +
-                '<a href="cuisine.html" role="menuitem">Black Businesses in Scotland</a>' +
-                '<a href="embassy.html" role="menuitem">Embassies &amp; Consulates</a>' +
-                '<a href="useful-information.html" role="menuitem">Useful Contacts</a>' +
-              '</div>' +
-            '</li>' +
+            '<li><a href="directory.html" data-open-finder data-i18n="nav.findhelp">Find Help</a></li>' +
 
             navLink('events.html', 'Events', 'nav.events') +
 
-            /* Activities dropdown */
-            '<li class="has-dropdown">' +
-              '<a href="activities.html" aria-expanded="false" data-i18n="nav.activities">Activities</a>' +
-              '<div class="dropdown" role="menu">' +
-                '<a href="activities.html" role="menuitem">Our Activities</a>' +
-                '<a href="volunteer.html" role="menuitem">Volunteering</a>' +
-                '<a href="impact.html" role="menuitem">Impact Tree</a>' +
-                '<a href="youth-hub.html" role="menuitem">Youth Hub</a>' +
-              '</div>' +
-            '</li>' +
-
-            /* News dropdown */
-            '<li class="has-dropdown">' +
-              '<a href="news.html" aria-expanded="false" data-i18n="nav.news">News</a>' +
-              '<div class="dropdown" role="menu">' +
-                '<a href="news.html" role="menuitem">News &amp; Updates</a>' +
-                '<a href="gallery.html" role="menuitem">Photo Gallery</a>' +
-              '</div>' +
-            '</li>' +
-
             /* About dropdown */
             '<li class="has-dropdown">' +
-              '<a href="about.html" aria-expanded="false" data-i18n="nav.about">About Us</a>' +
+              '<a href="about.html" aria-expanded="false" data-i18n="nav.about">About</a>' +
               '<div class="dropdown" role="menu">' +
                 '<a href="about.html" role="menuitem">About NABA</a>' +
+                '<a href="impact.html" role="menuitem">Our Impact</a>' +
                 '<a href="legacy.html" role="menuitem">Legacy of Sheku Bayoh</a>' +
                 '<a href="safeguarding.html" role="menuitem">Safeguarding</a>' +
                 '<a href="accessibility.html" role="menuitem">Accessibility</a>' +
@@ -205,7 +177,31 @@
               '</div>' +
             '</li>' +
 
-            navLink('contact.html', 'Contact Us', 'nav.contact') +
+            /* Get Involved dropdown */
+            '<li class="has-dropdown">' +
+              '<a href="volunteer.html" aria-expanded="false" data-i18n="nav.involved">Get Involved</a>' +
+              '<div class="dropdown" role="menu">' +
+                '<a href="volunteer.html" role="menuitem">Volunteering &amp; Careers</a>' +
+                '<a href="youth-hub.html" role="menuitem">Youth Hub</a>' +
+                '<a href="activities.html" role="menuitem">Activities</a>' +
+                '<a href="news.html" role="menuitem">News &amp; Updates</a>' +
+              '</div>' +
+            '</li>' +
+
+            /* Resources dropdown */
+            '<li class="has-dropdown">' +
+              '<a href="directory.html" aria-expanded="false" data-i18n="nav.resources">Resources</a>' +
+              '<div class="dropdown" role="menu">' +
+                '<a href="directory.html" role="menuitem">Community Directory</a>' +
+                '<a href="cuisine.html" role="menuitem">Black Businesses in Scotland</a>' +
+                '<a href="map.html" role="menuitem">Community Map</a>' +
+                '<a href="embassy.html" role="menuitem">Embassies &amp; Consulates</a>' +
+                '<a href="useful-information.html" role="menuitem">Useful Contacts</a>' +
+                '<a href="gallery.html" role="menuitem">Photo Gallery</a>' +
+              '</div>' +
+            '</li>' +
+
+            navLink('contact.html', 'Contact', 'nav.contact') +
           '</ul>' +
           '<div class="nav__actions">' +
             '<button class="icon-btn" id="searchBtn" aria-label="Search the site" type="button">' +
@@ -362,7 +358,6 @@
             '<li><a href="privacy.html" data-i18n="footer.privacy">Privacy</a></li>' +
             '<li><a href="accessibility.html" data-i18n="footer.accessibility">Accessibility</a></li>' +
             '<li><a href="safeguarding.html" data-i18n="footer.safeguarding">Safeguarding</a></li>' +
-            '<li><a href="admin.html" data-i18n="footer.stafflogin">Staff Login</a></li>' +
           '</ul>' +
           '<span style="display:block;opacity:.8;margin-top:8px;" data-i18n="footer.credit">Web design by Kaabu Technologies</span>' +
         '</div>' +
@@ -378,6 +373,45 @@
     if (oldHeader) oldHeader.remove();
     document.body.insertAdjacentHTML('afterbegin', buildHeader());
     syncTickerFromSupabase();
+
+    /* Ticker pause/resume control for accessibility */
+    var pauseBtn = document.getElementById('tickerPauseBtn');
+    var tickerEl = document.querySelector('.site-header .ticker');
+    if (pauseBtn && tickerEl) {
+      pauseBtn.addEventListener('click', function () {
+        var paused = tickerEl.style.animationPlayState === 'paused';
+        tickerEl.style.animationPlayState = paused ? 'running' : 'paused';
+        pauseBtn.textContent = paused ? '❚❚' : '▶';
+        pauseBtn.setAttribute('aria-label', paused ? 'Pause announcements' : 'Resume announcements');
+      });
+    }
+
+    /* Ensure Accessibility Toolbar exists on every page */
+    if (!document.querySelector('.a11y-toolbar')) {
+      document.body.insertAdjacentHTML('beforeend',
+        '<div class="a11y-toolbar" aria-label="Accessibility controls">' +
+          '<button id="a11yContrast" aria-label="Toggle high contrast" title="High contrast" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18V3z" fill="currentColor"/></svg></button>' +
+          '<button id="a11yMinus" aria-label="Decrease text size" title="Smaller text" type="button">A−</button>' +
+          '<button id="a11yPlus" aria-label="Increase text size" title="Larger text" type="button">A+</button>' +
+        '</div>'
+      );
+    }
+
+    /* Inject Sticky Mobile Bottom Bar & Guided Finder script */
+    if (!document.querySelector('.mobile-bottom-bar')) {
+      document.body.insertAdjacentHTML('beforeend',
+        '<nav class="mobile-bottom-bar" aria-label="Quick actions">' +
+          '<button type="button" data-open-finder>Find Help</button>' +
+          '<a href="tel:07990753498">Call NABA</a>' +
+          '<a href="events.html">Events</a>' +
+        '</nav>'
+      );
+    }
+    if (!document.querySelector('script[src*="finder.js"]')) {
+      var fs = document.createElement('script');
+      fs.src = 'js/finder.js';
+      document.body.appendChild(fs);
+    }
 
     /* Check if page has its own static footer */
     if (!document.querySelector('.site-footer')) {

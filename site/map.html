@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Community Map — NABA</title>
+  <meta name="description" content="Interactive map of NABA offices, community directory listings, upcoming events, and London embassies.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#2E1F05">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Josefin+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="">
+  <style>
+    .map-controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:16px; }
+    .map-toggles { display:flex; flex-wrap:wrap; gap:8px; }
+    .map-layout { display:grid; grid-template-columns: 1.45fr 1fr; gap:20px; align-items:start; }
+    #nabaMap { width:100%; height:540px; border-radius:14px; border:1px solid var(--hairline); box-shadow:var(--shadow-md); z-index:1; }
+    .map-list { max-height:540px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding-right:4px; }
+    .map-item { background:#fff; border:1px solid var(--hairline); border-radius:12px; padding:14px; transition:border-color .2s; }
+    .map-item:hover, .map-item:focus-within { border-color:var(--gold-deep); }
+    .map-item h3 { margin:0 0 4px; font-size:1rem; font-family:var(--f-ui); font-weight:700; text-transform:none; }
+    @media (max-width:900px) {
+      .map-layout { grid-template-columns:1fr; }
+      #nabaMap { height:380px; }
+      .map-list { max-height:none; }
+    }
+  </style>
+</head>
+<body>
+  <main id="main">
+    <section class="page-head">
+      <div class="wrap">
+        <div class="breadcrumb"><a href="index.html">Home</a> / Community Map</div>
+        <p class="eyebrow">Explore Across Scotland &amp; UK</p>
+        <h1 class="display outline-fill">Community Map</h1>
+        <p>Offices, verified community organisations, events, and London missions. Entries without a confirmed street address are listed at city level only.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="map-controls">
+          <div class="map-toggles" id="mapLayerToggles" role="group" aria-label="Map layers">
+            <button type="button" class="chip" data-layer="offices" aria-pressed="true">NABA Offices (3)</button>
+            <button type="button" class="chip" data-layer="directory" aria-pressed="true">Directory</button>
+            <button type="button" class="chip" data-layer="events" aria-pressed="true">Events</button>
+            <button type="button" class="chip" data-layer="embassies" aria-pressed="false">London Embassies</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn--gold" id="nearMeBtn">Near Me</button>
+          </div>
+        </div>
+        <p id="mapStatus" class="muted" style="font-size:.88rem;margin:0 0 14px;" aria-live="polite"></p>
+
+        <div class="map-layout">
+          <div id="nabaMap" role="region" aria-label="Interactive community map"></div>
+          <div class="map-list" id="mapAccessibleList" aria-label="Accessible directory of mapped locations"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/main.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+  <script>
+  (function () {
+    var CITY_COORDS = {
+      'glasgow': [55.8642, -4.2518],
+      'edinburgh': [55.9533, -3.1883],
+      'dundee': [56.4620, -2.9707],
+      'aberdeen': [57.1497, -2.0943],
+      'west lothian': [55.9019, -3.5226],
+      'london': [51.5072, -0.1276]
+    };
+    var activeLayers = { offices: true, directory: true, events: true, embassies: false };
+    var allPins = [];
+    var userLoc = null;
+
+    var map = L.map('nabaMap', { scrollWheelZoom: false }).setView([56.0, -3.8], 7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    var clusterGroup = L.markerClusterGroup();
+    map.addLayer(clusterGroup);
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      var R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+      var a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function renderPins() {
+      clusterGroup.clearLayers();
+      var visible = allPins.filter(function (p) { return activeLayers[p.layer]; });
+      if (userLoc) {
+        visible = visible.slice().sort(function (a, b) {
+          return haversineKm(userLoc.lat, userLoc.lng, a.lat, a.lng) - haversineKm(userLoc.lat, userLoc.lng, b.lat, b.lng);
+        });
+      }
+
+      visible.forEach(function (p) {
+        var gUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng;
+        var aUrl = 'https://maps.apple.com/?daddr=' + p.lat + ',' + p.lng;
+        var oUrl = 'https://www.openstreetmap.org/?mlat=' + p.lat + '&mlon=' + p.lng + '#map=16/' + p.lat + '/' + p.lng;
+        var popup = '<div style="min-width:200px;">' +
+          '<strong>' + esc(p.name) + '</strong><br>' +
+          '<span style="font-size:.78rem;color:#7c6849;text-transform:uppercase;">' + esc(p.category) + '</span><br>' +
+          '<p style="margin:6px 0;font-size:.85rem;">' + esc(p.address) + '</p>' +
+          (p.phone ? '<p style="margin:4px 0;"><a href="tel:' + esc(p.phone.replace(/\s+/g,'')) + '">Call ' + esc(p.phone) + '</a></p>' : '') +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;font-size:.78rem;margin-top:6px;">' +
+            '<a href="' + gUrl + '" target="_blank" rel="noopener">Google Maps</a> · ' +
+            '<a href="' + aUrl + '" target="_blank" rel="noopener">Apple Maps</a> · ' +
+            '<a href="' + oUrl + '" target="_blank" rel="noopener">OSM</a>' +
+          '</div></div>';
+        var marker = L.marker([p.lat, p.lng]).bindPopup(popup);
+        p._marker = marker;
+        clusterGroup.addLayer(marker);
+      });
+
+      var listEl = document.getElementById('mapAccessibleList');
+      var statusEl = document.getElementById('mapStatus');
+      if (statusEl) statusEl.textContent = 'Showing ' + visible.length + ' mapped locations.';
+      if (listEl) {
+        listEl.innerHTML = visible.map(function (p, idx) {
+          var dist = userLoc ? ' · ' + haversineKm(userLoc.lat, userLoc.lng, p.lat, p.lng).toFixed(1) + ' km away' : '';
+          return '<div class="map-item">' +
+            '<span class="status-pill">' + esc(p.category) + esc(dist) + '</span>' +
+            '<h3>' + esc(p.name) + '</h3>' +
+            '<p class="muted" style="font-size:.84rem;margin:0 0 8px;">' + esc(p.address) + '</p>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<button type="button" class="mini-btn" data-focus-pin="' + idx + '">Show on map</button>' +
+              (p.phone ? '<a class="mini-btn" href="tel:' + esc(p.phone.replace(/\s+/g,'')) + '">Call</a>' : '') +
+            '</div></div>';
+        }).join('');
+        listEl.querySelectorAll('[data-focus-pin]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var pin = visible[parseInt(btn.dataset.focusPin, 10)];
+            if (pin && pin._marker) {
+              map.setView([pin.lat, pin.lng], 14);
+              pin._marker.openPopup();
+            }
+          });
+        });
+      }
+    }
+
+    Promise.all([
+      fetch('site-config.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+      fetch('assets/community_data.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }),
+      fetch('assets/events.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+    ]).then(function (res) {
+      var cfg = res[0] || {};
+      var comm = Array.isArray(res[1]) ? res[1] : [];
+      var evs = Array.isArray(res[2]) ? res[2] : [];
+
+      (cfg.offices || []).forEach(function (o) {
+        if (o.lat && o.lng) allPins.push({ layer: 'offices', name: o.name, category: 'NABA Office', address: o.address, phone: '07990 753498', lat: o.lat, lng: o.lng });
+      });
+
+      comm.forEach(function (c, i) {
+        if (c.lat && c.lng) {
+          allPins.push({ layer: 'directory', name: c.title, category: (c.categories && c.categories[0]) || 'Directory', address: c.location || 'Scotland', phone: (c.phones && c.phones[0]) || '', lat: c.lat, lng: c.lng });
+        } else {
+          var locKey = (c.location || '').toLowerCase();
+          var base = CITY_COORDS[locKey];
+          if (base) {
+            var jitterLat = ((i % 7) - 3) * 0.0025;
+            var jitterLng = (((i * 3) % 7) - 3) * 0.003;
+            allPins.push({ layer: 'directory', name: c.title, category: (c.categories && c.categories[0]) || 'Directory', address: c.location + ' (city-level)', phone: (c.phones && c.phones[0]) || '', lat: base[0] + jitterLat, lng: base[1] + jitterLng });
+          }
+        }
+      });
+
+      evs.forEach(function (e, i) {
+        var cKey = (e.city || '').toLowerCase();
+        var base = CITY_COORDS[cKey] || (cKey.indexOf('edinburgh') !== -1 ? CITY_COORDS.edinburgh : (cKey.indexOf('glasgow') !== -1 ? CITY_COORDS.glasgow : null));
+        if (base) {
+          allPins.push({ layer: 'events', name: e.title, category: 'Event · ' + (e.startDate || ''), address: e.venue || e.city, phone: '', lat: base[0] + ((i % 5) * 0.002), lng: base[1] - ((i % 5) * 0.002) });
+        }
+      });
+
+      allPins.push(
+        { layer: 'embassies', name: 'Nigeria High Commission (London)', category: 'London Mission', address: '9 Northumberland Ave, London WC2N 5BX', phone: '+44 20 7839 1244', lat: 51.5074, lng: -0.1258 },
+        { layer: 'embassies', name: 'Ghana High Commission (London)', category: 'London Mission', address: '13 Belgrave Square, London SW1X 8PN', phone: '+44 20 7201 5900', lat: 51.4991, lng: -0.1534 },
+        { layer: 'embassies', name: 'Sierra Leone High Commission (London)', category: 'London Mission', address: '41 Eagle St, London WC1R 4TL', phone: '+44 20 7404 0140', lat: 51.5194, lng: -0.1173 },
+        { layer: 'embassies', name: 'Kenya High Commission (London)', category: 'London Mission', address: '45 Portland Place, London W1B 1AS', phone: '+44 20 7636 2371', lat: 51.5212, lng: -0.1456 },
+        { layer: 'embassies', name: 'South Africa High Commission (London)', category: 'London Mission', address: 'Trafalgar Square, London WC2N 5DP', phone: '+44 20 7451 7299', lat: 51.5082, lng: -0.1270 }
+      );
+
+      renderPins();
+    });
+
+    document.getElementById('mapLayerToggles').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-layer]');
+      if (!btn) return;
+      var layer = btn.dataset.layer;
+      activeLayers[layer] = !activeLayers[layer];
+      btn.setAttribute('aria-pressed', activeLayers[layer] ? 'true' : 'false');
+      renderPins();
+    });
+
+    document.getElementById('nearMeBtn').addEventListener('click', function () {
+      if (!navigator.geolocation) { alert('Geolocation is not supported by your browser.'); return; }
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        map.setView([userLoc.lat, userLoc.lng], 11);
+        renderPins();
+      }, function () {
+        alert('Location access was declined. You can still browse all pins on the map.');
+      });
+    });
+  })();
+  </script>
+</body>
+</html>

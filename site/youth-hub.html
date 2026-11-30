@@ -150,7 +150,7 @@
     <section class="page-head">
       <div class="wrap">
         <div class="breadcrumb"><a href="index.html">Home</a> / Youth Hub</div>
-        <p class="eyebrow">New Initiative <span class="new-badge">Launching 2026</span></p>
+        <p class="eyebrow">New Initiative <span class="new-badge">Now Live</span></p>
         <h1 class="display outline-fill">A hub built for the next generation</h1>
         <p>Mentorship, a curated resource library, leadership development, and real funding routes — brought together in
           one place for young people across the diaspora, and the mentors and partners who want to back them.</p>
@@ -335,7 +335,8 @@
         <form class="form-panel active" data-panel="youth" data-form data-collection="volunteerApplications">
           <input type="hidden" name="role_type" value="Youth Mentee">
           <div class="field"><label>Full name</label><input type="text" name="name" required placeholder="Your name"></div>
-          <div class="field"><label>Age</label><input type="number" name="age" min="13" max="25" required placeholder="13–25">
+          <div class="field" id="guardianConsentWrap" style="display:none;background:#fff7ea;border:1px solid var(--gold-deep);padding:12px;border-radius:8px;"><label><input type="checkbox" name="guardian_consent" id="guardianConsentCheck"> <strong>Parent / Guardian Consent (required for under-16s):</strong> I confirm a parent or legal guardian has consented to this application.</label><input type="text" name="guardian_contact" placeholder="Parent/guardian name &amp; phone/email" style="margin-top:8px;"></div>
+<div class="field"><label>Age</label><input type="number" name="age" min="13" max="25" required placeholder="13–25">
           </div>
           <div class="field"><label>Email</label><input type="email" name="email" required placeholder="you@email.com"></div>
           <div class="field"><label>What do you need support with?</label>
@@ -351,7 +352,7 @@
           <button type="submit" class="btn btn--solid submit-btn rippleBtn">Request a Mentor</button>
           <div class="success-msg">Thank you — we'll match you with a mentor and be in touch within 5 working days.
           </div>
-          <p class="form-note">All young people are matched with a vetted, DBS-checked mentor from our community
+          <p class="form-note">All young people are matched with a vetted, PVG-checked (Disclosure Scotland) mentor from our community
             network.</p>
         </form>
 
@@ -413,17 +414,8 @@
             to talk.</p>
         </div>
         <div class="resource-grid">
-          <a class="resource-card" href="https://www.tnlcommunityfund.org.uk/" target="_blank" rel="noopener"><span
-              class="rc-tag">National</span>
-            <h4>National Lottery Community Fund</h4>
-            <p>The UK's largest community funder, including programmes for community leadership and youth-led change.
-            </p>
-          </a>
-          <a class="resource-card" href="https://www.therobertsontrust.org.uk/" target="_blank" rel="noopener"><span
-              class="rc-tag">Scotland</span>
-            <h4>The Robertson Trust — Youth Fund</h4>
-            <p>Core funding up to £50,000/year for organisations working with young people aged 14–25.</p>
-          </a>
+          
+          
           <a class="resource-card" href="https://www.corra.scot/" target="_blank" rel="noopener"><span
               class="rc-tag">Scotland</span>
             <h4>Corra Foundation</h4>
@@ -564,7 +556,6 @@
           <li><a href="privacy.html">Privacy</a></li>
           <li><a href="accessibility.html">Accessibility</a></li>
           <li><a href="safeguarding.html">Safeguarding</a></li>
-          <li><a href="admin.html">Staff Login</a></li>
         </ul>
       </div>
     </div>
@@ -577,6 +568,21 @@
   <script src="js/main.js"></script>
 
   <script type="module" src="js/public-render.js"></script>
+<script>
+(function(){
+  var ageInput = document.querySelector('#youth-hub input[name="age"], form input[name="age"]');
+  var wrap = document.getElementById('guardianConsentWrap');
+  var chk = document.getElementById('guardianConsentCheck');
+  if (ageInput && wrap) {
+    ageInput.addEventListener('input', function(){
+      var v = parseInt(ageInput.value, 10);
+      var under16 = !isNaN(v) && v < 16;
+      wrap.style.display = under16 ? 'block' : 'none';
+      if (chk) chk.required = under16;
+    });
+  }
+})();
+</script>
 </body>
 
 </html>

@@ -503,7 +503,7 @@
         <script>
           (function () {
             var today = new Date(); today.setHours(0, 0, 0, 0);
-            fetch('assets/events_data.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (events) {
+            fetch('assets/events.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (events) {
               var past = events.filter(function (event) {
                 var raw = event.endDate || event.startDate || event.date;
                 var date = new Date(String(raw || '').slice(0, 10) + 'T00:00:00');
@@ -570,7 +570,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>&copy; 2026 National African &amp; Black Association (NABA). SCIO Registered Charity in Scotland.</span>
+        <span>&copy; 2026 National African &amp; Black Association (NABA). Scottish community organisation.</span>
       </div>
     </div>
   </footer>

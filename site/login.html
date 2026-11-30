@@ -148,21 +148,18 @@
 
     <section class="section auth-wrap">
       <div class="wrap">
-        <p class="eyebrow" style="justify-content:center;">Welcome Back</p>
-        <h1 class="display outline-fill" style="text-align:center;font-size:2rem;">Sign in</h1>
-        <p class="lead muted" style="text-align:center;margin:12px auto 30px;">Access your dashboard — mentorship
-          status, applications, and more.</p>
+        <p class="eyebrow" style="justify-content:center;">Member Portal</p>
+        <h1 class="display outline-fill" style="text-align:center;font-size:2rem;">Member Sign-In Paused</h1>
+        <p class="lead muted" style="text-align:center;margin:12px auto 30px;">Member accounts require verified email authentication, which is not yet active. You do not need an account to browse any NABA directory, event, or support service.</p>
 
-        <div class="auth-card">
-          <form id="loginForm">
-            <div class="field"><label>Email</label><input type="email" id="liEmail" required
-                placeholder="you@email.com"></div>
-            <button type="submit" class="btn btn--solid submit-btn rippleBtn">Sign In</button>
-            <div class="success-msg" id="liSuccess">Welcome back — redirecting…</div>
+        <div class="auth-card" style="text-align:center;">
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <a class="btn btn--solid" href="directory.html">Browse Directory</a>
+            <a class="btn btn--gold" href="contact.html">Contact NABA</a>
+          </div>
+          <form id="loginForm" hidden>
+            <input type="email" id="liEmail">
           </form>
-          <p class="auth-switch">New to NABA? <a class="textlink" href="signup.html">Create an account</a></p>
-
-
         </div>
       </div>
     </section>
@@ -269,7 +266,6 @@
           <li><a href="privacy.html">Privacy</a></li>
           <li><a href="accessibility.html">Accessibility</a></li>
           <li><a href="safeguarding.html">Safeguarding</a></li>
-          <li><a href="admin.html">Staff Login</a></li>
         </ul>
       </div>
     </div>

@@ -1,0 +1,7 @@
+Quarter,Area,Task,Owner,Frequency,Notes
+Q1 (Jan-Mar),Embassies,Verify London embassy phone numbers and emails against UK FCDO list,Admin,Quarterly,Update embassy.html and amendment-data.js
+Q1 (Jan-Mar),Directory,Confirm addresses and phone numbers for Scottish businesses,Admin,Quarterly,Update assets/community_data.json and run tools/geocode.py
+Q2 (Apr-Jun),Events,Archive past events and add upcoming summer cultural events,Admin,Quarterly,Update assets/events.json or Supabase CMS
+Q2 (Apr-Jun),Policies,Review Privacy Policy & Safeguarding Lead details,Lead,Annually,Update site-config.json and safeguarding.html
+Q3 (Jul-Sep),Links & Accessibility,Check all external links and test keyboard navigation + A-/A+ toolbar,Tech,Quarterly,Check browser console for 404s
+Q4 (Oct-Dec),Backups & Renewals,Verify domain DNS (nabagobal.org) & Supabase database backup,Tech,Annually,See docs/SUPABASE_SETUP_GUIDE.md
