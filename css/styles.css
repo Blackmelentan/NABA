@@ -177,9 +177,9 @@ body.loaded .hero h1 .word i{animation:wordUp .6s var(--ease) forwards;animation
   .icon-btn{width:34px;height:34px;font-size:.64rem;}
   .brand__name{font-size:.76rem;}
 }
-.icon-btn{background:none;border:2px solid var(--ink);color:var(--ink);width:38px;height:38px;border-radius:var(--radius-xs);display:flex;align-items:center;justify-content:center;transition:.2s;font-size:.72rem;font-weight:700;}
-.icon-btn:hover{background:var(--ink);color:var(--cream);}
-.icon-btn svg{width:20px;height:20px;display:block;stroke:currentColor;fill:none;}
+.icon-btn{background:var(--ink);border:2px solid var(--ink);color:var(--cream);width:38px;height:38px;border-radius:var(--radius-xs);display:flex;align-items:center;justify-content:center;transition:background .2s,border-color .2s,color .2s,transform .15s;font-size:.72rem;font-weight:700;cursor:pointer;text-decoration:none;}
+.icon-btn:hover{background:var(--gold-deep);border-color:var(--gold-deep);color:var(--espresso);transform:translateY(-1px);}
+.icon-btn svg{width:20px;height:20px;display:block;stroke:currentColor;fill:none;flex-shrink:0;}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 .nav__toggle{display:none;background:var(--ink);color:var(--cream);border:0;width:44px;height:44px;border-radius:var(--radius-xs);align-items:center;justify-content:center;}
 .nav__toggle span,.nav__toggle span::before,.nav__toggle span::after{content:"";display:block;width:18px;height:2px;background:var(--cream);position:relative;transition:transform var(--dur) var(--ease),opacity var(--dur);}
