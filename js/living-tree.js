@@ -1,8 +1,9 @@
 /* =====================================================================
-   NABA — Procedural Organic Living Tree (SVG)
+   NABA — Realistic Procedural Botanical Living Tree (SVG)
    Driven strictly by real repo data (events.json, community_data.json,
-   site-config.json). No invented numbers, no zero counters, no device-local
-   fake accounts. Respects prefers-reduced-motion.
+   site-config.json). Tapered organic trunk, curved boughs & twigs,
+   layered foliage canopy, veined botanical leaves, milestone fruits.
+   Respects prefers-reduced-motion. Zero invented numbers.
    ===================================================================== */
 (function () {
   function seeded(seed) {
@@ -42,7 +43,7 @@
           detail: (e.startDate || '') + ' · ' + (e.venue || e.city || 'Scotland')
         });
       });
-      directory.slice(0, 35).forEach(function (d) {
+      directory.forEach(function (d) {
         items.push({
           title: d.title,
           branch: 'Directory',
@@ -83,11 +84,11 @@
         var controlsHtml = compact ? '' : (
           '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;">' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-              '<select id="treeBranchFilter" aria-label="Filter by area of work" style="padding:8px 12px;border-radius:99px;border:1px solid var(--hairline);background:#fff;">' +
+              '<select id="treeBranchFilter" aria-label="Filter by area of work" style="padding:8px 14px;border-radius:99px;border:1px solid var(--hairline);background:#fff;font-family:var(--f-ui);">' +
                 '<option value="all">All Work Areas</option>' +
                 branches.map(function (b) { return '<option value="' + b + '"' + (state.branch === b ? ' selected' : '') + '>' + b + '</option>'; }).join('') +
               '</select>' +
-              '<select id="treeCityFilter" aria-label="Filter by city" style="padding:8px 12px;border-radius:99px;border:1px solid var(--hairline);background:#fff;">' +
+              '<select id="treeCityFilter" aria-label="Filter by city" style="padding:8px 14px;border-radius:99px;border:1px solid var(--hairline);background:#fff;font-family:var(--f-ui);">' +
                 '<option value="all">All Cities</option>' +
                 cities.map(function (c) { return '<option value="' + c + '"' + (state.city === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') +
               '</select>' +
@@ -116,56 +117,111 @@
           return;
         }
 
-        var rnd = seeded(42);
-        var w = 720, h = compact ? 340 : 460;
-        var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="max-height:' + h + 'px;display:block;background:radial-gradient(circle at 50% 35%, #fffaf0, #f5e6cb);border-radius:16px;border:1px solid var(--hairline);" role="img" aria-label="NABA Living Impact Tree showing ' + filtered.length + ' verified items">' +
-          '<defs><filter id="barkTex"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter></defs>' +
-          '<g filter="url(#barkTex)" stroke="#3e2712" fill="none" stroke-linecap="round">' +
-            '<path d="M360,' + (h - 28) + ' C355,' + (h - 110) + ' 365,' + (h - 190) + ' 360,' + (h * 0.44) + '" stroke-width="24"/>' +
-            '<path d="M360,' + (h - 32) + ' Q300,' + (h - 12) + ' 235,' + (h - 18) + '" stroke-width="9"/>' +
-            '<path d="M360,' + (h - 32) + ' Q425,' + (h - 10) + ' 485,' + (h - 18) + '" stroke-width="9"/>' +
-            '<path d="M360,' + (h * 0.56) + ' Q265,' + (h * 0.42) + ' 175,' + (h * 0.30) + '" stroke-width="13"/>' +
-            '<path d="M360,' + (h * 0.52) + ' Q455,' + (h * 0.38) + ' 545,' + (h * 0.28) + '" stroke-width="13"/>' +
-            '<path d="M360,' + (h * 0.46) + ' Q355,' + (h * 0.30) + ' 360,' + (h * 0.16) + '" stroke-width="11"/>' +
-          '</g>' +
-          '<g font-family="Josefin Sans, sans-serif" font-size="11" fill="#5b4a2c" font-weight="700">' +
-            '<text x="215" y="' + (h - 6) + '">Glasgow</text>' +
-            '<text x="330" y="' + (h - 6) + '">Edinburgh</text>' +
-            '<text x="455" y="' + (h - 6) + '">Dundee</text>' +
+        var rnd = seeded(108);
+        var w = 820, h = compact ? 380 : 520;
+        var gx = 410, gy = h - 42;
+
+        // Tapered organic trunk + roots + multi-level boughs (filled Bezier shapes, no stick lines)
+        var trunkSvg =
+          '<defs>' +
+            '<radialGradient id="skyGlow_' + containerId + '" cx="50%" cy="38%" r="55%">' +
+              '<stop offset="0%" stop-color="#fffdf7"/>' +
+              '<stop offset="65%" stop-color="#faedd6"/>' +
+              '<stop offset="100%" stop-color="#f0dcba"/>' +
+            '</radialGradient>' +
+            '<linearGradient id="barkGrad_' + containerId + '" x1="0%" y1="0%" x2="100%" y2="0%">' +
+              '<stop offset="0%" stop-color="#3a2310"/>' +
+              '<stop offset="45%" stop-color="#5c3a1e"/>' +
+              '<stop offset="100%" stop-color="#2e1a0b"/>' +
+            '</linearGradient>' +
+            '<radialGradient id="canopySoft_' + containerId + '" cx="50%" cy="45%" r="50%">' +
+              '<stop offset="0%" stop-color="rgba(107,148,72,0.22)"/>' +
+              '<stop offset="70%" stop-color="rgba(77,124,63,0.10)"/>' +
+              '<stop offset="100%" stop-color="rgba(77,124,63,0)"/>' +
+            '</radialGradient>' +
+          '</defs>' +
+          '<rect width="' + w + '" height="' + h + '" rx="16" fill="url(#skyGlow_' + containerId + ')"/>' +
+          /* Soft ground shadow */
+          '<ellipse cx="' + gx + '" cy="' + (gy + 6) + '" rx="190" ry="16" fill="rgba(46,31,5,0.12)"/>' +
+          /* Layered canopy aura behind branches */
+          '<ellipse cx="' + gx + '" cy="' + (h * 0.34) + '" rx="255" ry="155" fill="url(#canopySoft_' + containerId + ')"/>' +
+          '<ellipse cx="' + (gx - 120) + '" cy="' + (h * 0.38) + '" rx="145" ry="105" fill="url(#canopySoft_' + containerId + ')"/>' +
+          '<ellipse cx="' + (gx + 125) + '" cy="' + (h * 0.37) + '" rx="150" ry="110" fill="url(#canopySoft_' + containerId + ')"/>' +
+          /* Tapered organic trunk + roots */
+          '<path d="M' + (gx - 68) + ',' + (gy + 6) +
+            ' C' + (gx - 38) + ',' + (gy - 6) + ' ' + (gx - 26) + ',' + (gy - 40) + ' ' + (gx - 20) + ',' + (gy - 115) +
+            ' C' + (gx - 16) + ',' + (gy - 165) + ' ' + (gx - 15) + ',' + (h * 0.48) + ' ' + (gx - 10) + ',' + (h * 0.42) +
+            ' L' + (gx + 10) + ',' + (h * 0.42) +
+            ' C' + (gx + 16) + ',' + (h * 0.48) + ' ' + (gx + 18) + ',' + (gy - 165) + ' ' + (gx + 22) + ',' + (gy - 115) +
+            ' C' + (gx + 28) + ',' + (gy - 40) + ' ' + (gx + 40) + ',' + (gy - 6) + ' ' + (gx + 72) + ',' + (gy + 6) +
+            ' Q' + (gx + 24) + ',' + (gy + 2) + ' ' + gx + ',' + (gy + 8) +
+            ' Q' + (gx - 26) + ',' + (gy + 2) + ' ' + (gx - 68) + ',' + (gy + 6) + ' Z" fill="url(#barkGrad_' + containerId + ')"/>' +
+          /* Root tendrils */
+          '<path d="M' + (gx - 34) + ',' + gy + ' Q' + (gx - 95) + ',' + (gy + 4) + ' ' + (gx - 155) + ',' + (gy + 12) + '" stroke="#4a2e16" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.75"/>' +
+          '<path d="M' + (gx + 34) + ',' + gy + ' Q' + (gx + 95) + ',' + (gy + 4) + ' ' + (gx + 155) + ',' + (gy + 12) + '" stroke="#4a2e16" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.75"/>' +
+          /* Main tapered curved boughs */
+          '<path d="M' + (gx - 10) + ',' + (h * 0.56) + ' Q' + (gx - 95) + ',' + (h * 0.46) + ' ' + (gx - 195) + ',' + (h * 0.34) +
+            ' Q' + (gx - 92) + ',' + (h * 0.49) + ' ' + (gx - 8) + ',' + (h * 0.60) + ' Z" fill="#4a2e16"/>' +
+          '<path d="M' + (gx - 125) + ',' + (h * 0.43) + ' Q' + (gx - 165) + ',' + (h * 0.34) + ' ' + (gx - 235) + ',' + (h * 0.27) + '" stroke="#4a2e16" stroke-width="4.5" fill="none" stroke-linecap="round"/>' +
+          '<path d="M' + (gx - 90) + ',' + (h * 0.47) + ' Q' + (gx - 110) + ',' + (h * 0.33) + ' ' + (gx - 135) + ',' + (h * 0.22) + '" stroke="#4a2e16" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+          '<path d="M' + (gx + 10) + ',' + (h * 0.54) + ' Q' + (gx + 100) + ',' + (h * 0.43) + ' ' + (gx + 205) + ',' + (h * 0.32) +
+            ' Q' + (gx + 96) + ',' + (h * 0.47) + ' ' + (gx + 8) + ',' + (h * 0.58) + ' Z" fill="#4a2e16"/>' +
+          '<path d="M' + (gx + 120) + ',' + (h * 0.41) + ' Q' + (gx + 170) + ',' + (h * 0.32) + ' ' + (gx + 240) + ',' + (h * 0.25) + '" stroke="#4a2e16" stroke-width="4.5" fill="none" stroke-linecap="round"/>' +
+          '<path d="M' + (gx + 85) + ',' + (h * 0.45) + ' Q' + (gx + 115) + ',' + (h * 0.31) + ' ' + (gx + 140) + ',' + (h * 0.20) + '" stroke="#4a2e16" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+          '<path d="M' + (gx - 4) + ',' + (h * 0.44) + ' Q' + (gx - 12) + ',' + (h * 0.30) + ' ' + (gx - 18) + ',' + (h * 0.16) + '" stroke="#4a2e16" stroke-width="6.5" fill="none" stroke-linecap="round"/>' +
+          '<path d="M' + (gx + 4) + ',' + (h * 0.44) + ' Q' + (gx + 22) + ',' + (h * 0.28) + ' ' + (gx + 34) + ',' + (h * 0.15) + '" stroke="#4a2e16" stroke-width="5.5" fill="none" stroke-linecap="round"/>' +
+          /* Root city labels */
+          '<g font-family="Josefin Sans, sans-serif" font-size="12" fill="#4a2e16" font-weight="700" text-anchor="middle">' +
+            '<text x="' + (gx - 145) + '" y="' + (h - 10) + '">Glasgow</text>' +
+            '<text x="' + gx + '" y="' + (h - 10) + '">Edinburgh</text>' +
+            '<text x="' + (gx + 145) + '" y="' + (h - 10) + '">Dundee</text>' +
           '</g>';
 
-        var leafColors = ['#4d7c3f', '#6b9448', '#d99b2e', '#eeb54f', '#3b6a35'];
+        var leafPalette = ['#3f6d34', '#558742', '#6b9e4b', '#d99b2e', '#e5b34b', '#4a7a3e'];
+        var canopyCenters = {
+          Events: [gx - 165, h * 0.33],
+          Directory: [gx + 165, h * 0.32],
+          Education: [gx, h * 0.21]
+        };
+
+        var leavesSvg = '';
         filtered.forEach(function (it, idx) {
-          var anchorX = it.branch === 'Events' ? 190 : (it.branch === 'Directory' ? 530 : 360);
-          var anchorY = it.branch === 'Education' ? h * 0.20 : h * 0.32;
+          var center = canopyCenters[it.branch] || [gx, h * 0.30];
           var angle = rnd() * Math.PI * 2;
-          var rad = 25 + rnd() * (compact ? 75 : 115);
-          var lx = Math.max(40, Math.min(w - 40, anchorX + Math.cos(angle) * rad));
-          var ly = Math.max(30, Math.min(h - 90, anchorY + Math.sin(angle) * rad * 0.72));
+          var rx = (compact ? 75 : 125) * Math.sqrt(rnd());
+          var ry = (compact ? 52 : 85) * Math.sqrt(rnd());
+          var lx = Math.max(45, Math.min(w - 45, center[0] + Math.cos(angle) * rx));
+          var ly = Math.max(32, Math.min(h - 105, center[1] + Math.sin(angle) * ry));
           var rot = Math.round(rnd() * 360);
-          var col = it.fruit ? '#c93b2b' : leafColors[idx % leafColors.length];
-          var shape = it.fruit
-            ? '<circle cx="0" cy="0" r="8" fill="' + col + '" stroke="#2E1F05" stroke-width="1.2"/>'
-            : '<path d="M0,-9 C6,-4 6,4 0,9 C-6,4 -6,-4 0,-9 Z" fill="' + col + '" stroke="#2E1F05" stroke-width="0.7" opacity="0.92"/>';
-          svg += '<a href="' + it.href + '" tabindex="0" class="tree-leaf" data-leaf-idx="' + idx + '" aria-label="' + esc(it.title + ' — ' + it.detail) + '">' +
-            '<g transform="translate(' + lx.toFixed(1) + ',' + ly.toFixed(1) + ') rotate(' + rot + ')">' + shape + '</g></a>';
+          var scale = (0.85 + rnd() * 0.45).toFixed(2);
+          var col = it.fruit ? '#c93b2b' : leafPalette[idx % leafPalette.length];
+
+          var node = it.fruit
+            ? '<circle cx="0" cy="0" r="8.5" fill="' + col + '" stroke="#2E1F05" stroke-width="1.3"/><circle cx="-2.5" cy="-2.5" r="2.2" fill="rgba(255,255,255,0.55)"/>'
+            : '<path d="M0,-12 C8,-5 8,5 0,12 C-8,5 -8,-5 0,-12 Z" fill="' + col + '" stroke="rgba(46,31,5,0.35)" stroke-width="0.8"/><path d="M0,-9 L0,9" stroke="rgba(255,255,255,0.35)" stroke-width="0.8"/>';
+
+          leavesSvg += '<g class="tree-leaf" data-leaf-idx="' + idx + '" data-href="' + esc(it.href) + '" role="link" tabindex="0" style="cursor:pointer;" aria-label="' + esc(it.title + ' — ' + it.detail) + '" transform="translate(' + lx.toFixed(1) + ',' + ly.toFixed(1) + ') rotate(' + rot + ') scale(' + scale + ')">' + node + '</g>';
         });
-        svg += '</svg>';
+
+        var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="max-height:' + h + 'px;display:block;border-radius:16px;border:1px solid var(--hairline);box-shadow:var(--shadow-sm);" role="img" aria-label="NABA Living Impact Tree showing ' + filtered.length + ' verified community items">' +
+          trunkSvg + leavesSvg + '</svg>';
 
         host.innerHTML = controlsHtml + svg +
-          '<div id="treeTip" style="margin-top:10px;min-height:24px;font-size:.9rem;color:var(--ink);">' +
-            '<strong>' + filtered.length + ' verified community items</strong> · Hover or tap any leaf to inspect.' +
+          '<div id="treeTip_' + containerId + '" style="margin-top:10px;min-height:24px;font-size:.92rem;color:var(--ink);text-align:' + (compact ? 'center' : 'left') + ';">' +
+            '<strong>' + filtered.length + ' verified community items</strong> · Hover or tap any leaf to inspect, click to open.' +
           '</div>';
 
-        var tip = host.querySelector('#treeTip');
+        var tip = document.getElementById('treeTip_' + containerId);
         host.querySelectorAll('.tree-leaf').forEach(function (el) {
           var item = filtered[parseInt(el.dataset.leafIdx, 10)];
-          if (!item || !tip) return;
+          if (!item) return;
           var show = function () {
-            tip.innerHTML = '<strong>' + esc(item.title) + '</strong> <span class="status-pill">' + esc(item.branch) + '</span> — ' + esc(item.detail);
+            if (tip) tip.innerHTML = '<strong>' + esc(item.title) + '</strong> <span class="status-pill">' + esc(item.branch) + '</span> — ' + esc(item.detail);
           };
           el.addEventListener('mouseenter', show);
           el.addEventListener('focus', show);
+          el.addEventListener('click', function () { window.location.href = item.href; });
+          el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.location.href = item.href; } });
         });
         wireControls();
       }

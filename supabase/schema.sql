@@ -120,6 +120,17 @@ create table if not exists public.newsletter_signups (
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
+-- Ensure status column exists on pre-existing tables before creating RLS policies
+alter table public.events add column if not exists status text default 'published';
+alter table public.news add column if not exists status text default 'published';
+alter table public.gallery add column if not exists status text default 'published';
+alter table public.members add column if not exists status text default 'published';
+alter table public.youth_hub_entries add column if not exists status text default 'published';
+alter table public.volunteer_applications add column if not exists status text default 'new';
+alter table public.partner_enquiries add column if not exists status text default 'new';
+alter table public.contact_messages add column if not exists status text default 'new';
+alter table public.newsletter_signups add column if not exists status text default 'subscribed';
+
 -- =====================================================================
 -- ROW LEVEL SECURITY (RLS) POLICIES
 -- =====================================================================
