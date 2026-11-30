@@ -79,6 +79,15 @@ async function loadSupabase() {
 }
 
 /* ---- LocalStorage helpers ---- */
+var localListeners = {};
+
+function isLocalHost() {
+  try {
+    var h = window.location && window.location.hostname;
+    return h === 'localhost' || h === '127.0.0.1';
+  } catch (_) { return false; }
+}
+
 function readLocalData() {
   try { return JSON.parse(localStorage.getItem(LOCAL_DATA_KEY) || '{}'); }
   catch (_) { return {}; }
@@ -94,10 +103,31 @@ function setLocalCollection(name, items) {
   var all = readLocalData();
   all[name] = items;
   writeLocalData(all);
+  notifyLocalListeners(name, items);
+}
+function notifyLocalListeners(name, items) {
+  var list = localListeners[name];
+  if (!Array.isArray(list)) return;
+  list.forEach(function (fn) {
+    try { fn(items); } catch (_) {}
+  });
+}
+function fileToDataUrl(file) {
+  return new Promise(function (resolve) {
+    if (!file) return resolve(null);
+    var reader = new FileReader();
+    reader.onload = function () { resolve(reader.result); };
+    reader.onerror = function () { resolve('local:' + file.name); };
+    reader.readAsDataURL(file);
+  });
 }
 function localUser() {
+  if (!isLocalHost() && window.NABA_SUPABASE_ENABLED) return null;
   var email = localStorage.getItem(LOCAL_SESSION_KEY);
-  return email ? { email: email } : null;
+  return email ? { email: email, local: true } : null;
+}
+function useLocalMode() {
+  return !!localUser() || !window.NABA_SUPABASE_ENABLED;
 }
 
 /* =====================================================================
@@ -123,9 +153,17 @@ async function login(email, password) {
     }
     return { ok: false, message: 'Incorrect email or password.' };
   }
-  var { data, error } = await sb.auth.signInWithPassword({ email, password });
-  if (error) return { ok: false, message: friendlyAuthError(error) };
-  return { ok: true, user: data.user };
+  var { data, error } = await sb.auth.signInWithPassword({ email: email, password: password });
+  if (!error && data && data.user) {
+    localStorage.removeItem(LOCAL_SESSION_KEY);
+    return { ok: true, user: data.user };
+  }
+  // On localhost only: allow local testing credentials if Supabase Auth user is not set up yet
+  if (isLocalHost() && email.trim().toLowerCase() === LOCAL_ADMIN_EMAIL && password === LOCAL_ADMIN_PASS) {
+    localStorage.setItem(LOCAL_SESSION_KEY, email.trim());
+    return { ok: true, user: localUser(), localFallback: true };
+  }
+  return { ok: false, message: friendlyAuthError(error) };
 }
 
 async function logout() {
@@ -142,6 +180,11 @@ async function onAuthChange(cb) {
     fb.authModule.onAuthStateChanged(fb.auth, function (user) { cb(user); });
     return;
   }
+  var lu = localUser();
+  if (lu) {
+    cb(lu);
+    return;
+  }
   var sb = await loadSupabase();
   if (!sb) {
     cb(localUser());
@@ -152,7 +195,7 @@ async function onAuthChange(cb) {
   cb(session ? session.user : null);
   // Then listen for changes
   sb.auth.onAuthStateChange(function (event, session) {
-    cb(session ? session.user : null);
+    cb((session && session.user) || localUser());
   });
 }
 
@@ -204,10 +247,14 @@ async function listItems(collectionName, cb) {
       cb(snapshot.docs.map(function (doc) { return Object.assign({ id: doc.id }, doc.data()); }));
     }, function (err) { console.error('[NABA CMS] Firestore list: - cms.js:192', err); cb([]); });
   }
-  var sb = await loadSupabase();
+  var sb = useLocalMode() ? null : await loadSupabase();
   if (!sb) {
+    if (!localListeners[collectionName]) localListeners[collectionName] = [];
+    localListeners[collectionName].push(cb);
     cb(getLocalCollection(collectionName));
-    return function () {};
+    return function () {
+      localListeners[collectionName] = (localListeners[collectionName] || []).filter(function (fn) { return fn !== cb; });
+    };
   }
 
   var tbl = tableName(collectionName);
@@ -280,20 +327,19 @@ async function addItem(collectionName, data, imageFile) {
       return { ok: true };
     } catch (err) { return { ok: false, message: err.message }; }
   }
-  var sb = await loadSupabase();
+  var sb = useLocalMode() ? null : await loadSupabase();
   if (!sb) {
     // Local mode
-    var all = readLocalData();
-    var items = Array.isArray(all[collectionName]) ? all[collectionName] : [];
+    var items = getLocalCollection(collectionName);
+    var localImg = imageFile ? await fileToDataUrl(imageFile) : (data.image_url || null);
     var item = Object.assign({}, data, {
       id: String(Date.now()),
       created_at: new Date().toISOString(),
       status: data.status || 'published',
-      image_url: imageFile ? 'local:' + imageFile.name : (data.image_url || null)
+      image_url: localImg
     });
     items.unshift(item);
-    all[collectionName] = items;
-    writeLocalData(all);
+    setLocalCollection(collectionName, items);
     return { ok: true };
   }
 
@@ -326,16 +372,14 @@ async function updateItem(collectionName, id, data, imageFile) {
       return { ok: true };
     } catch (err) { return { ok: false, message: err.message }; }
   }
-  var sb = await loadSupabase();
+  var sb = useLocalMode() ? null : await loadSupabase();
   if (!sb) {
-    var all = readLocalData();
-    var items = Array.isArray(all[collectionName]) ? all[collectionName] : [];
+    var items = getLocalCollection(collectionName);
     var idx = items.findIndex(function (i) { return String(i.id) === String(id); });
     if (idx === -1) return { ok: false, message: 'Item not found.' };
     items[idx] = Object.assign({}, items[idx], data);
-    if (imageFile) items[idx].image_url = 'local:' + imageFile.name;
-    all[collectionName] = items;
-    writeLocalData(all);
+    if (imageFile) items[idx].image_url = await fileToDataUrl(imageFile);
+    setLocalCollection(collectionName, items);
     return { ok: true };
   }
 
@@ -361,12 +405,10 @@ async function deleteItem(collectionName, id) {
       return { ok: true };
     } catch (err) { return { ok: false, message: err.message }; }
   }
-  var sb = await loadSupabase();
+  var sb = useLocalMode() ? null : await loadSupabase();
   if (!sb) {
-    var all = readLocalData();
-    var items = Array.isArray(all[collectionName]) ? all[collectionName] : [];
-    all[collectionName] = items.filter(function (i) { return String(i.id) !== String(id); });
-    writeLocalData(all);
+    var items = getLocalCollection(collectionName).filter(function (i) { return String(i.id) !== String(id); });
+    setLocalCollection(collectionName, items);
     return { ok: true };
   }
 
@@ -383,17 +425,15 @@ async function deleteItem(collectionName, id) {
  * Public (unauthenticated) form submission — newsletter, contact, volunteer, partner.
  */
 async function submitPublic(collectionName, data) {
-  var sb = await loadSupabase();
+  var sb = useLocalMode() ? null : await loadSupabase();
   if (!sb) {
-    var all = readLocalData();
-    var items = Array.isArray(all[collectionName]) ? all[collectionName] : [];
+    var items = getLocalCollection(collectionName);
     items.unshift(Object.assign({}, data, {
       id: String(Date.now()),
-      status: 'new',
+      status: collectionName === 'newsletterSignups' ? 'subscribed' : 'new',
       created_at: new Date().toISOString()
     }));
-    all[collectionName] = items;
-    writeLocalData(all);
+    setLocalCollection(collectionName, items);
     return { ok: true };
   }
 
@@ -415,7 +455,7 @@ async function submitPublic(collectionName, data) {
  */
 async function fetchPublic(collectionName, options) {
   options = options || {};
-  var sb = await loadSupabase();
+  var sb = useLocalMode() ? null : await loadSupabase();
   if (!sb) {
     var fb = await loadFirebase();
     if (fb) {
@@ -482,7 +522,7 @@ function writeLocalSettings(obj) {
 
 async function getSiteSetting(key) {
   var cached = readLocalSettings();
-  var sb = await loadSupabase();
+  var sb = useLocalMode() ? null : await loadSupabase();
   if (!sb) return cached[key] || null;
 
   try {
@@ -505,7 +545,7 @@ async function setSiteSetting(key, value) {
   cached[key] = value;
   writeLocalSettings(cached);
 
-  var sb = await loadSupabase();
+  var sb = useLocalMode() ? null : await loadSupabase();
   if (!sb) return { ok: true, localOnly: true };
 
   try {
@@ -524,7 +564,7 @@ async function setSiteSetting(key, value) {
 /* ---- Expose public API ---- */
 window.nabaCMS = {
   isEnabled:      function () { return true; },  // always true (local-mode is still "enabled")
-  isLive:         function () { return !!(window.NABA_SUPABASE_ENABLED || window.NABA_FIREBASE_ENABLED); },
+  isLive:         function () { return !!(window.NABA_SUPABASE_ENABLED || window.NABA_FIREBASE_ENABLED) && !localUser(); },
   login:          login,
   logout:         logout,
   onAuthChange:   onAuthChange,
