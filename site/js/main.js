@@ -379,7 +379,7 @@
   var launcher       = document.getElementById('assistantLauncher');
   var panel          = document.getElementById('assistantPanel');
   var assistantClose = document.getElementById('assistantClose');
-  var messages       = document.getElementById('assistantMessages');
+  var messages       = document.getElementById('assistantMessages') || document.getElementById('assistantBody');
   var quick          = document.getElementById('assistantQuick');
   var assistantForm  = document.getElementById('assistantForm');
   var assistantInput = document.getElementById('assistantInput');
@@ -637,32 +637,32 @@
   });
 
   /* ================================================================
-     EXPANDABLE EVENT / ARTICLE CARDS
+     EXPANDABLE EVENT / ARTICLE CARDS (delegated for dynamic cards too)
      ============================================================== */
-  document.querySelectorAll('[data-expand]').forEach(function (card) {
-    card.querySelectorAll('.link-arrow, .mini-btn, .textlink').forEach(function (trigger) {
-      if (trigger.tagName === 'A' && trigger.textContent.toLowerCase().includes('details') === false) return;
-      trigger.style.cursor = 'pointer';
-      trigger.addEventListener('click', function (e) {
-        if (trigger.tagName === 'A' && trigger.getAttribute('href') && trigger.getAttribute('href') !== '#') return;
-        e.preventDefault();
-        var title = card.dataset.expandTitle || card.querySelector('h3')?.textContent || 'NABA';
-        var tag = card.dataset.expandTag || '';
-        var desc = card.dataset.expandDesc || card.querySelector('.event-card__body p, p')?.textContent || '';
-        var image = card.dataset.expandImg || card.querySelector('img')?.getAttribute('src') || '';
-        var href = card.dataset.expandHref || '';
-        var cta = card.dataset.expandCta || 'Learn more';
-        var modal = document.createElement('div');
-        modal.className = 'expand-modal-backdrop open';
-        modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true');
-        modal.innerHTML = '<div class="expand-modal"><button type="button" class="expand-modal__close" aria-label="Close details">&times;</button>' + (image ? '<img src="' + image + '" alt="" style="width:100%;max-height:280px;object-fit:cover;border-radius:8px">' : '') + '<p class="eyebrow">' + tag + '</p><h2 class="display" style="font-size:clamp(1.4rem,4vw,2.2rem)">' + title + '</h2><p>' + desc + '</p>' + (href ? '<a class="btn btn--solid" href="' + href + '" style="margin-top:14px">' + cta + '</a>' : '') + '</div>';
-        document.body.appendChild(modal); document.body.style.overflow = 'hidden';
-        var close = function () { modal.remove(); document.body.style.overflow = ''; };
-        modal.querySelector('.expand-modal__close').addEventListener('click', close);
-        modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
-        modal.querySelector('.expand-modal__close').focus();
-      });
-    });
+  document.addEventListener('click', function (e) {
+    var trigger = e.target.closest('[data-expand] .link-arrow, [data-expand] .mini-btn, [data-expand] .textlink');
+    if (!trigger) return;
+    var card = trigger.closest('[data-expand]');
+    if (!card) return;
+    if (trigger.tagName === 'A' && trigger.getAttribute('href') && trigger.getAttribute('href') !== '#') return;
+    e.preventDefault();
+    var title = card.dataset.expandTitle || (card.querySelector('h3') ? card.querySelector('h3').textContent : 'NABA');
+    var tag = card.dataset.expandTag || '';
+    var pEl = card.querySelector('.event-card__body p, p');
+    var desc = card.dataset.expandDesc || (pEl ? pEl.textContent : '');
+    var imgEl = card.querySelector('img');
+    var image = card.dataset.expandImg || (imgEl ? imgEl.getAttribute('src') : '');
+    var href = card.dataset.expandHref || '';
+    var cta = card.dataset.expandCta || 'Learn more';
+    var modal = document.createElement('div');
+    modal.className = 'expand-modal-backdrop open';
+    modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true');
+    modal.innerHTML = '<div class="expand-modal"><button type="button" class="expand-modal__close" aria-label="Close details">&times;</button>' + (image ? '<img src="' + image + '" alt="" style="width:100%;max-height:280px;object-fit:cover;border-radius:8px">' : '') + '<p class="eyebrow">' + tag + '</p><h2 class="display" style="font-size:clamp(1.4rem,4vw,2.2rem)">' + title + '</h2><p>' + desc + '</p>' + (href ? '<a class="btn btn--solid" href="' + href + '" style="margin-top:14px">' + cta + '</a>' : '') + '</div>';
+    document.body.appendChild(modal); document.body.style.overflow = 'hidden';
+    var close = function () { modal.remove(); document.body.style.overflow = ''; };
+    modal.querySelector('.expand-modal__close').addEventListener('click', close);
+    modal.addEventListener('click', function (ev) { if (ev.target === modal) close(); });
+    modal.querySelector('.expand-modal__close').focus();
   });
 
   /* ================================================================

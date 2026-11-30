@@ -645,14 +645,36 @@
 
   <script>
     (function () {
+      var ISO_MAP = {
+        'Angola':'ao','Botswana':'bw','Burundi':'bi','Cameroon':'cm','DR Congo':'cd',"Côte d'Ivoire":'ci',
+        'Egypt':'eg','Equatorial Guinea':'gq','Eswatini':'sz','Ethiopia':'et','Gabon':'ga','The Gambia':'gm',
+        'Ghana':'gh','Guinea':'gn','Kenya':'ke','Lesotho':'ls','Liberia':'lr','Libya':'ly','Madagascar':'mg',
+        'Malawi':'mw','Mauritania':'mr','Mauritius':'mu','Morocco':'ma','Mozambique':'mz','Namibia':'na',
+        'Nigeria':'ng','Rwanda':'rw','Senegal':'sn','Seychelles':'sc','Sierra Leone':'sl','Somalia':'so',
+        'South Africa':'za','Sudan':'sd','Tanzania':'tz','Uganda':'ug','Zimbabwe':'zw',
+        'Antigua and Barbuda':'ag','Bahamas':'bs','Barbados':'bb','Belize':'bz','Cuba':'cu','Dominica':'dm',
+        'Dominican Republic':'do','Grenada':'gd','Guyana':'gy','Haiti':'ht','Jamaica':'jm',
+        'Saint Kitts and Nevis':'kn','Saint Lucia':'lc','Saint Vincent and the Grenadines':'vc','Suriname':'sr','Trinidad and Tobago':'tt'
+      };
+      function flagHtml(country, emoji) {
+        var iso = ISO_MAP[country];
+        if (!iso) return emoji || '';
+        return '<img src="https://flagcdn.com/w160/' + iso + '.png" alt="' + country + ' flag" style="width:100%;height:100%;object-fit:cover;border-radius:5px;" loading="lazy" onerror="this.outerHTML=\'' + (emoji || '') + '\'">';
+      }
       var grid=document.getElementById('embassyGrid');
+      /* Upgrade static cards' emoji flags to official crisp flag images */
+      grid.querySelectorAll('.embassy-card[data-country]').forEach(function(card){
+        var c = card.dataset.country;
+        var fEl = card.querySelector('.embassy-card__flag');
+        if (fEl && ISO_MAP[c]) fEl.innerHTML = flagHtml(c, fEl.textContent.trim());
+      });
       var existing={};
       grid.querySelectorAll('[data-country]').forEach(function(c){existing[c.dataset.country]=true});
       (window.NABA_AMENDMENT_DATA&&window.NABA_AMENDMENT_DATA.embassies||[]).forEach(function(e){
         var country=e[0],type=e[1],phone=e[2],email=e[3],region=e[4],flag=e[5];
         if(existing[country])return;
         var card=document.createElement('article'); card.className='embassy-card reveal'; card.dataset.country=country; card.dataset.region=region; card.setAttribute('role','listitem');
-        card.innerHTML='<div class="embassy-card__header"><div class="embassy-card__flag" aria-hidden="true">'+flag+'</div><div><h2 class="embassy-card__title">'+country+'</h2><p class="embassy-card__type">'+type+' · United Kingdom</p></div></div><div class="embassy-card__info">'+(phone?' <div class="embassy-card__row"><span>Telephone:</span> <a href="tel:'+phone.replace(/[^0-9+]/g,'')+'">'+phone+'</a></div>':'<div class="embassy-card__row"><span>Telephone:</span> <span>Not confirmed</span></div>')+(email?' <div class="embassy-card__row"><span>Email:</span> <a href="mailto:'+email.toLowerCase()+'">'+email.toLowerCase()+'</a></div>':'<div class="embassy-card__row"><span>Email:</span> <span>Not confirmed</span></div>')+'</div><div class="embassy-card__actions"><a href="https://www.google.com/maps/search/'+encodeURIComponent(country+' '+type+' London')+'" target="_blank" rel="noopener noreferrer" class="primary">Find in London</a></div>';
+        card.innerHTML='<div class="embassy-card__header"><div class="embassy-card__flag">'+flagHtml(country, flag)+'</div><div><h2 class="embassy-card__title">'+country+'</h2><p class="embassy-card__type">'+type+' · United Kingdom</p></div></div><div class="embassy-card__info">'+(phone?' <div class="embassy-card__row"><span>Telephone:</span> <a href="tel:'+phone.replace(/[^0-9+]/g,'')+'">'+phone+'</a></div>':'<div class="embassy-card__row"><span>Telephone:</span> <span>Not confirmed</span></div>')+(email?' <div class="embassy-card__row"><span>Email:</span> <a href="mailto:'+email.toLowerCase()+'">'+email.toLowerCase()+'</a></div>':'<div class="embassy-card__row"><span>Email:</span> <span>Not confirmed</span></div>')+'</div><div class="embassy-card__actions"><a href="https://www.google.com/maps/search/'+encodeURIComponent(country+' '+type+' London')+'" target="_blank" rel="noopener noreferrer" class="primary">Find in London</a><a href="https://www.gov.uk/government/publications/foreign-embassies-in-the-uk" target="_blank" rel="noopener noreferrer">FCDO Directory</a></div>';
         grid.insertBefore(card,grid.querySelector('.embassy-card:not([data-country])')||null); existing[country]=true;
       });
       var count=grid.querySelectorAll('[data-country]').length;
