@@ -468,20 +468,75 @@ async function fetchPublic(collectionName, options) {
   }
 }
 
+/* ---- Site Settings (Top Ribbon / Ticker & global config) ---- */
+var SITE_SETTINGS_KEY = 'naba_site_settings';
+
+function readLocalSettings() {
+  try { return JSON.parse(localStorage.getItem(SITE_SETTINGS_KEY) || '{}'); }
+  catch (_) { return {}; }
+}
+
+function writeLocalSettings(obj) {
+  localStorage.setItem(SITE_SETTINGS_KEY, JSON.stringify(obj));
+}
+
+async function getSiteSetting(key) {
+  var cached = readLocalSettings();
+  var sb = await loadSupabase();
+  if (!sb) return cached[key] || null;
+
+  try {
+    var { data, error } = await sb
+      .from('site_settings')
+      .select('value')
+      .eq('key', key)
+      .maybeSingle();
+    if (!error && data && data.value) {
+      cached[key] = data.value;
+      writeLocalSettings(cached);
+      return data.value;
+    }
+  } catch (_) {}
+  return cached[key] || null;
+}
+
+async function setSiteSetting(key, value) {
+  var cached = readLocalSettings();
+  cached[key] = value;
+  writeLocalSettings(cached);
+
+  var sb = await loadSupabase();
+  if (!sb) return { ok: true, localOnly: true };
+
+  try {
+    var { error } = await sb
+      .from('site_settings')
+      .upsert({ key: key, value: value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+    if (error) {
+      return { ok: true, localOnly: true, warning: 'Saved locally (run site_settings migration in Supabase to sync globally: ' + error.message + ')' };
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: true, localOnly: true, warning: err.message };
+  }
+}
+
 /* ---- Expose public API ---- */
 window.nabaCMS = {
-  isEnabled:    function () { return true; },  // always true (local-mode is still "enabled")
-  isLive:       function () { return !!(window.NABA_SUPABASE_ENABLED || window.NABA_FIREBASE_ENABLED); },
-  login:        login,
-  logout:       logout,
-  onAuthChange: onAuthChange,
-  listItems:    listItems,
-  addItem:      addItem,
-  updateItem:   updateItem,
-  deleteItem:   deleteItem,
-  submitPublic: submitPublic,
-  fetchPublic:  fetchPublic,
-  uploadImage:  uploadImage
+  isEnabled:      function () { return true; },  // always true (local-mode is still "enabled")
+  isLive:         function () { return !!(window.NABA_SUPABASE_ENABLED || window.NABA_FIREBASE_ENABLED); },
+  login:          login,
+  logout:         logout,
+  onAuthChange:   onAuthChange,
+  listItems:      listItems,
+  addItem:        addItem,
+  updateItem:     updateItem,
+  deleteItem:     deleteItem,
+  submitPublic:   submitPublic,
+  fetchPublic:    fetchPublic,
+  uploadImage:    uploadImage,
+  getSiteSetting: getSiteSetting,
+  setSiteSetting: setSiteSetting
 };
 
 

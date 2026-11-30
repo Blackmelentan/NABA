@@ -59,23 +59,88 @@
     '</div>';
   }
 
+  /* ---- Top Ribbon / Ticker helpers ---- */
+  var DEFAULT_TICKER = {
+    enabled: true,
+    items: [
+      'Youth Hub is now live \u00b7 Mentorship applications open',
+      'Edinburgh to Lagos Road Trip \u00b7 6 Nov 2027',
+      '70+ Community Businesses Listed'
+    ]
+  };
+
+  function getCachedTicker() {
+    try {
+      var raw = localStorage.getItem('naba_site_settings');
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.ticker && Array.isArray(parsed.ticker.items)) {
+          return parsed.ticker;
+        }
+      }
+    } catch (_) {}
+    return DEFAULT_TICKER;
+  }
+
+  function escTicker(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderTickerSpans(cfg) {
+    var items = (cfg && Array.isArray(cfg.items) && cfg.items.length) ? cfg.items : DEFAULT_TICKER.items;
+    var once = items.map(function (txt, idx) {
+      var isDefault = cfg === DEFAULT_TICKER;
+      var i18nAttr = isDefault ? ' data-i18n="ticker.' + (idx + 1) + '"' : '';
+      return '<span' + i18nAttr + '>' + escTicker(txt) + '</span>';
+    }).join('');
+    return once + once;
+  }
+
+  function syncTickerFromSupabase() {
+    if (!window.NABA_SUPABASE_ENABLED || !window.NABA_SUPABASE_URL || !window.NABA_SUPABASE_ANON_KEY) return;
+    try {
+      var url = window.NABA_SUPABASE_URL + '/rest/v1/site_settings?key=eq.ticker&select=value';
+      fetch(url, {
+        headers: {
+          apikey: window.NABA_SUPABASE_ANON_KEY,
+          Authorization: 'Bearer ' + window.NABA_SUPABASE_ANON_KEY
+        }
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rows) {
+          if (!Array.isArray(rows) || !rows.length || !rows[0].value) return;
+          var cfg = rows[0].value;
+          try {
+            var all = JSON.parse(localStorage.getItem('naba_site_settings') || '{}');
+            all.ticker = cfg;
+            localStorage.setItem('naba_site_settings', JSON.stringify(all));
+          } catch (_) {}
+          var wrap = document.querySelector('.site-header .ticker-wrap');
+          var track = document.querySelector('.site-header .ticker');
+          if (!wrap || !track) return;
+          wrap.style.display = cfg.enabled === false ? 'none' : '';
+          track.innerHTML = renderTickerSpans(cfg);
+        })
+        .catch(function () {});
+    } catch (_) {}
+  }
+
   /* ---- Build header HTML ---- */
   function buildHeader() {
     var page = currentPage();
+    var tickerCfg = getCachedTicker();
+    var tickerHidden = tickerCfg.enabled === false ? ' style="display:none;"' : '';
 
     var html =
       '<div class="progress-bar" id="progressBar"></div>' +
       '<header class="site-header">' +
 
       /* Ticker */
-      '<div class="ticker-wrap" aria-live="off" aria-atomic="false">' +
+      '<div class="ticker-wrap" aria-live="off" aria-atomic="false"' + tickerHidden + '>' +
         '<div class="ticker">' +
-          '<span data-i18n="ticker.1">Youth Hub is now live &middot; Mentorship applications open</span>' +
-          '<span data-i18n="ticker.2">Edinburgh to Lagos Road Trip &middot; 6 Nov 2027</span>' +
-          '<span data-i18n="ticker.3">70+ Community Businesses Listed</span>' +
-          '<span data-i18n="ticker.1">Youth Hub is now live &middot; Mentorship applications open</span>' +
-          '<span data-i18n="ticker.2">Edinburgh to Lagos Road Trip &middot; 6 Nov 2027</span>' +
-          '<span data-i18n="ticker.3">70+ Community Businesses Listed</span>' +
+          renderTickerSpans(tickerCfg) +
         '</div>' +
       '</div>' +
 
@@ -312,6 +377,7 @@
     var oldHeader = document.querySelector('.site-header');
     if (oldHeader) oldHeader.remove();
     document.body.insertAdjacentHTML('afterbegin', buildHeader());
+    syncTickerFromSupabase();
 
     /* Check if page has its own static footer */
     if (!document.querySelector('.site-footer')) {

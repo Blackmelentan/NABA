@@ -77,6 +77,7 @@ function showDashboard(cms, user){
   wireReadOnly(cms, 'partnerEnquiries', renderPartnerRow);
   wireReadOnly(cms, 'contactMessages', renderContactRow);
   wireNewsletter(cms);
+  wireTopRibbon(cms);
 }
 
 /* ---------------- Add-form builders (data collected from the form) ---------------- */
@@ -350,6 +351,75 @@ function wireNewsletter(cms){
       a.click();
     });
   }
+}
+
+function wireTopRibbon(cms){
+  var form = document.getElementById('topRibbonForm');
+  if (!form) return;
+  var enabledEl = document.getElementById('ribbonEnabled');
+  var linesEl = document.getElementById('ribbonLines');
+  var previewEl = document.getElementById('ribbonPreview');
+  var msgEl = document.getElementById('ribbonMsg');
+  var resetBtn = document.getElementById('ribbonResetBtn');
+
+  var DEFAULT_ITEMS = [
+    'Youth Hub is now live · Mentorship applications open',
+    'Edinburgh to Lagos Road Trip · 6 Nov 2027',
+    '70+ Community Businesses Listed'
+  ];
+
+  function updatePreview(){
+    var items = (linesEl.value || '').split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+    if (!enabledEl.checked) {
+      previewEl.textContent = '(Top ribbon hidden)';
+      previewEl.style.opacity = '.45';
+      return;
+    }
+    previewEl.style.opacity = '1';
+    previewEl.textContent = items.length ? items.join('  ✦  ') : '(No announcements entered)';
+  }
+
+  linesEl.addEventListener('input', updatePreview);
+  enabledEl.addEventListener('change', updatePreview);
+
+  (async function load(){
+    var cfg = cms.getSiteSetting ? await cms.getSiteSetting('ticker') : null;
+    if (cfg && Array.isArray(cfg.items) && cfg.items.length) {
+      enabledEl.checked = cfg.enabled !== false;
+      linesEl.value = cfg.items.join('\n');
+    } else {
+      enabledEl.checked = true;
+      linesEl.value = DEFAULT_ITEMS.join('\n');
+    }
+    updatePreview();
+  })();
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function(){
+      enabledEl.checked = true;
+      linesEl.value = DEFAULT_ITEMS.join('\n');
+      updatePreview();
+    });
+  }
+
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    var items = (linesEl.value || '').split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+    if (!items.length && enabledEl.checked) {
+      msgEl.textContent = 'Please enter at least one announcement, or uncheck "Show top ribbon".';
+      return;
+    }
+    msgEl.textContent = 'Saving…';
+    var res = await cms.setSiteSetting('ticker', {
+      enabled: enabledEl.checked,
+      items: items.length ? items : DEFAULT_ITEMS
+    });
+    if (res && res.warning) {
+      msgEl.textContent = res.warning;
+    } else {
+      msgEl.textContent = 'Top ribbon updated and published.';
+    }
+  });
 }
 
 /* ---------------- Boot ---------------- */

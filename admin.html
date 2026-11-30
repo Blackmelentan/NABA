@@ -156,6 +156,7 @@
           <button class="admin-tab" data-panel="news">📰 News</button>
           <button class="admin-tab" data-panel="gallery">🖼 Gallery</button>
           <button class="admin-tab" data-panel="youthHub">🎓 Youth Hub</button>
+          <button class="admin-tab" data-panel="topRibbon">📢 Top Ribbon</button>
         </div>
         <!-- Group 2: Directory -->
         <div class="admin-tab-group">
@@ -334,6 +335,34 @@
         </div>
         <div class="admin-list" data-list="newsletterSignups">
           <p class="admin-empty">Loading…</p>
+        </div>
+      </div>
+
+      <div class="admin-panel" data-panel="topRibbon">
+        <div class="admin-form" style="max-width:760px;">
+          <h3>Top Scrolling Ribbon (Site-Wide Ticker)</h3>
+          <p class="muted" style="font-size:.86rem;margin-bottom:14px;">
+            Control the gold announcement bar scrolling from right to left at the very top of every page. Put one announcement per line.
+          </p>
+          <form id="topRibbonForm">
+            <div class="field" style="display:flex;align-items:center;gap:10px;">
+              <input type="checkbox" id="ribbonEnabled" checked style="width:auto;margin:0;">
+              <label for="ribbonEnabled" style="margin:0;cursor:pointer;">Show top ribbon on website</label>
+            </div>
+            <div class="field">
+              <label for="ribbonLines">Announcements (one per line)</label>
+              <textarea id="ribbonLines" rows="5" placeholder="Youth Hub is now live · Mentorship applications open&#10;Edinburgh to Lagos Road Trip · 6 Nov 2027&#10;70+ Community Businesses Listed"></textarea>
+            </div>
+            <div style="margin:14px 0;">
+              <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Live Preview</div>
+              <div id="ribbonPreview" style="background:var(--espresso);color:var(--gold);padding:8px 14px;border-radius:8px;font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;"></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn--solid rippleBtn">Save &amp; Publish Ribbon</button>
+              <button type="button" id="ribbonResetBtn" class="btn btn--gold">Reset to Default</button>
+            </div>
+            <div class="admin-msg" id="ribbonMsg"></div>
+          </form>
         </div>
       </div>
     </div>

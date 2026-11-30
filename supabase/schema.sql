@@ -202,3 +202,31 @@ on storage.objects for update to authenticated using (bucket_id = 'naba-site') w
 drop policy if exists "Allow authenticated delete naba-site images" on storage.objects;
 create policy "Allow authenticated delete naba-site images"
 on storage.objects for delete to authenticated using (bucket_id = 'naba-site');
+
+
+-- 10. Site Settings (Top Ribbon / Ticker & global settings)
+create table if not exists public.site_settings (
+  key text primary key,
+  value jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.site_settings enable row level security;
+
+drop policy if exists "Public read site_settings" on public.site_settings;
+create policy "Public read site_settings"
+  on public.site_settings for select
+  using (true);
+
+drop policy if exists "Auth write site_settings" on public.site_settings;
+create policy "Auth write site_settings"
+  on public.site_settings for all
+  using (auth.role() = 'authenticated')
+  with check (auth.role() = 'authenticated');
+
+insert into public.site_settings (key, value)
+values (
+  'ticker',
+  '{"enabled": true, "items": ["Youth Hub is now live · Mentorship applications open", "Edinburgh to Lagos Road Trip · 6 Nov 2027", "70+ Community Businesses Listed"]}'::jsonb
+)
+on conflict (key) do nothing;
