@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -148,34 +148,63 @@
 
     <section class="section auth-wrap">
       <div class="wrap">
-        <p class="eyebrow" style="justify-content:center;">Member Portal</p>
-        <h1 class="display outline-fill" style="text-align:center;font-size:2rem;">Member Sign-In Paused</h1>
-        <p class="lead muted" style="text-align:center;margin:12px auto 30px;">Member accounts require verified email authentication, which is not yet active. You do not need an account to browse any NABA directory, event, or support service.</p>
+        <p class="eyebrow" style="justify-content:center;">Member &amp; Staff Portal</p>
+        <h1 class="display outline-fill" style="text-align:center;font-size:2rem;">Sign in</h1>
+        <p class="lead muted" style="text-align:center;margin:12px auto 30px;">Sign in with your verified email and password, or request a magic sign-in link.</p>
 
-        <div class="auth-card" style="text-align:center;">
-          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-            <a class="btn btn--solid" href="directory.html">Browse Directory</a>
-            <a class="btn btn--gold" href="contact.html">Contact NABA</a>
-          </div>
-          <form id="loginForm" hidden>
-            <input type="email" id="liEmail">
+        <div class="auth-card">
+          <form id="loginForm">
+            <div class="field"><label for="liEmail">Email</label><input type="email" id="liEmail" required placeholder="you@email.com"></div>
+            <div class="field"><label for="liPassword">Password <span class="muted" style="font-weight:400;">(leave blank for magic link)</span></label><input type="password" id="liPassword" placeholder="••••••••"></div>
+            <button type="submit" class="btn btn--solid submit-btn rippleBtn">Sign In</button>
+            <div class="success-msg" id="liSuccess"></div>
+            <div id="liError" style="color:#b3261e;font-size:.86rem;margin-top:8px;"></div>
           </form>
+          <p class="auth-switch" style="margin-top:16px;">Are you NABA staff? <a class="textlink" href="admin.html">Go to Staff Admin &rarr;</a></p>
         </div>
       </div>
     </section>
 
     <script>
-      function doLogin(email) {
-        var result = window.nabaAuth.login(email);
-        if (!result.ok) { nabaToast(result.message); return; }
-        document.getElementById('liSuccess').classList.add('show');
-        setTimeout(function () { window.location.href = 'dashboard.html'; }, 700);
-      }
-      document.getElementById('loginForm').addEventListener('submit', function (e) {
+      document.getElementById('loginForm').addEventListener('submit', async function (e) {
         e.preventDefault();
-        doLogin(document.getElementById('liEmail').value.trim());
-      });
+        var email = document.getElementById('liEmail').value.trim();
+        var pw = document.getElementById('liPassword').value;
+        var okEl = document.getElementById('liSuccess');
+        var errEl = document.getElementById('liError');
+        okEl.classList.remove('show');
+        errEl.textContent = '';
 
+        if (!window.NABA_SUPABASE_ENABLED || !window.NABA_SUPABASE_URL || !window.NABA_SUPABASE_ANON_KEY) {
+          errEl.textContent = 'Live authentication is not configured.';
+          return;
+        }
+        try {
+          if (!window.supabase) {
+            await new Promise(function (resolve, reject) {
+              var s = document.createElement('script');
+              s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+              s.onload = resolve; s.onerror = reject;
+              document.head.appendChild(s);
+            });
+          }
+          var sb = window.supabase.createClient(window.NABA_SUPABASE_URL, window.NABA_SUPABASE_ANON_KEY);
+          if (pw) {
+            var res = await sb.auth.signInWithPassword({ email: email, password: pw });
+            if (res.error) { errEl.textContent = res.error.message; return; }
+            okEl.textContent = 'Signed in — redirecting…';
+            okEl.classList.add('show');
+            setTimeout(function () { window.location.href = 'dashboard.html'; }, 600);
+          } else {
+            var otp = await sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: window.location.origin + '/dashboard.html' } });
+            if (otp.error) { errEl.textContent = otp.error.message; return; }
+            okEl.textContent = 'Check your inbox — we sent a sign-in link to ' + email + '.';
+            okEl.classList.add('show');
+          }
+        } catch (err) {
+          errEl.textContent = 'Sign-in failed: ' + (err && err.message ? err.message : 'Please try again.');
+        }
+      });
     </script>
   </main>
 

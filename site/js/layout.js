@@ -364,6 +364,7 @@
             '<li><a href="privacy.html" data-i18n="footer.privacy">Privacy</a></li>' +
             '<li><a href="accessibility.html" data-i18n="footer.accessibility">Accessibility</a></li>' +
             '<li><a href="safeguarding.html" data-i18n="footer.safeguarding">Safeguarding</a></li>' +
+            '<li><a href="admin.html" data-i18n="footer.stafflogin">Staff Login</a></li>' +
           '</ul>' +
           '<span style="display:block;opacity:.8;margin-top:8px;" data-i18n="footer.credit">Web design by Kaabu Technologies</span>' +
         '</div>' +
