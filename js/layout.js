@@ -160,9 +160,16 @@
             '</span>' +
           '</a>' +
           '<ul class="nav__links" id="nav-links">' +
-            '<li><a href="directory.html" data-open-finder data-i18n="nav.findhelp">Find Help</a></li>' +
+            navLink('./', 'Home', 'nav.home') +
 
-            navLink('events.html', 'Events', 'nav.events') +
+            /* Events dropdown (Events + Activities) */
+            '<li class="has-dropdown">' +
+              '<a href="events.html" aria-expanded="false" data-i18n="nav.events">Events</a>' +
+              '<div class="dropdown" role="menu">' +
+                '<a href="events.html" role="menuitem">All Events</a>' +
+                '<a href="activities.html" role="menuitem">Activities</a>' +
+              '</div>' +
+            '</li>' +
 
             /* About dropdown */
             '<li class="has-dropdown">' +
@@ -183,7 +190,6 @@
               '<div class="dropdown" role="menu">' +
                 '<a href="volunteer.html" role="menuitem">Volunteering &amp; Careers</a>' +
                 '<a href="youth-hub.html" role="menuitem">Youth Hub</a>' +
-                '<a href="activities.html" role="menuitem">Activities</a>' +
                 '<a href="news.html" role="menuitem">News &amp; Updates</a>' +
               '</div>' +
             '</li>' +
@@ -394,6 +400,16 @@
           '<button id="a11yMinus" aria-label="Decrease text size" title="Smaller text" type="button">A−</button>' +
           '<button id="a11yPlus" aria-label="Increase text size" title="Larger text" type="button">A+</button>' +
         '</div>'
+      );
+    }
+
+    /* Ensure floating Get Help Now button exists on every page */
+    if (!document.querySelector('.help-now-btn')) {
+      document.body.insertAdjacentHTML('beforeend',
+        '<a class="help-now-btn" href="contact.html" aria-label="Get help now" data-open-finder>' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>' +
+          'Get Help Now' +
+        '</a>'
       );
     }
 
