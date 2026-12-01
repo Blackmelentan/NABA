@@ -199,15 +199,31 @@ async function onAuthChange(cb) {
   });
 }
 
+async function sendMagicLink(email, redirectFile) {
+  var sb = await loadSupabase();
+  if (!sb) {
+    return { ok: false, message: 'Live Supabase Auth is not connected.' };
+  }
+  var cleanEmail = (email || '').trim();
+  if (!cleanEmail) return { ok: false, message: 'Enter your staff email address first.' };
+  var target = new URL(redirectFile || 'admin.html', window.location.href).href;
+  var { error } = await sb.auth.signInWithOtp({
+    email: cleanEmail,
+    options: { emailRedirectTo: target }
+  });
+  if (error) return { ok: false, message: friendlyAuthError(error) };
+  return { ok: true, message: 'Magic sign-in link sent to ' + cleanEmail + '. Check your inbox.' };
+}
+
 function friendlyAuthError(err) {
   var msg = err && err.message ? err.message.toLowerCase() : '';
   if (msg.includes('invalid') || msg.includes('credentials') || msg.includes('password')) {
-    return 'Incorrect email or password.';
+    return 'Incorrect email or password. Confirm your account exists in Supabase Authentication → Users, or request a Magic Link.';
   }
   if (msg.includes('rate') || msg.includes('too many')) {
     return 'Too many attempts — please wait a moment and try again.';
   }
-  return 'Sign-in failed: ' + (err.message || 'unknown error');
+  return 'Sign-in failed: ' + (err && err.message ? err.message : 'unknown error');
 }
 
 /* =====================================================================
@@ -561,22 +577,138 @@ async function setSiteSetting(key, value) {
   }
 }
 
+/* ---- Verified Repo Snapshot Seeding (Local Mode + Live Sync) ---- */
+async function loadVerifiedSnapshot() {
+  var results = await Promise.all([
+    fetch('assets/events.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }),
+    fetch('assets/community_data.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }),
+    fetch('assets/cms_seed_extras.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+  ]);
+  var evs = (Array.isArray(results[0]) ? results[0] : []).map(function (e, i) {
+    return {
+      id: 'seed-ev-' + (i + 1),
+      title: e.title || '',
+      date: e.startDate || e.date || '',
+      end_date: e.endDate || '',
+      location: e.location || e.city || 'Scotland',
+      category: e.category || 'Community',
+      description: e.description || '',
+      link: e.wpLink || e.link || '',
+      image_url: e.image || '',
+      status: 'published',
+      created_at: new Date().toISOString()
+    };
+  });
+  var mems = (Array.isArray(results[1]) ? results[1] : []).map(function (m, i) {
+    return {
+      id: 'seed-mem-' + (i + 1),
+      name: m.title || m.name || '',
+      category: (Array.isArray(m.categories) && m.categories[0]) || m.category || 'Community',
+      location: m.location || 'Scotland',
+      phone: (Array.isArray(m.phones) && m.phones[0]) || m.phone || '',
+      email: (Array.isArray(m.emails) && m.emails[0]) || m.email || '',
+      website: m.wpLink || m.website || '',
+      description: m.description || '',
+      image_url: m.image || '',
+      status: 'published',
+      created_at: new Date().toISOString()
+    };
+  });
+  var extras = results[2] || {};
+  var news = (Array.isArray(extras.news) ? extras.news : []).map(function (n, i) {
+    return Object.assign({ id: 'seed-news-' + (i + 1), status: 'published', created_at: new Date().toISOString() }, n);
+  });
+  var gallery = (Array.isArray(extras.gallery) ? extras.gallery : []).map(function (g, i) {
+    return Object.assign({ id: 'seed-gal-' + (i + 1), status: 'published', created_at: new Date().toISOString() }, g);
+  });
+  var youthHub = (Array.isArray(extras.youthHub) ? extras.youthHub : []).map(function (y, i) {
+    return Object.assign({ id: 'seed-yh-' + (i + 1), status: 'published', created_at: new Date().toISOString() }, y);
+  });
+  return { events: evs, members: mems, news: news, gallery: gallery, youthHub: youthHub };
+}
+
+async function seedLocalDefaults() {
+  var all = readLocalData();
+  var needs = ['events', 'members', 'news', 'gallery', 'youthHub'].some(function (k) {
+    return !Array.isArray(all[k]) || all[k].length === 0;
+  });
+  if (!needs) return false;
+  var snap = await loadVerifiedSnapshot();
+  ['events', 'members', 'news', 'gallery', 'youthHub'].forEach(function (k) {
+    if (!Array.isArray(all[k]) || all[k].length === 0) {
+      all[k] = snap[k] || [];
+    }
+  });
+  writeLocalData(all);
+  ['events', 'members', 'news', 'gallery', 'youthHub'].forEach(function (k) {
+    notifyLocalListeners(k, all[k]);
+  });
+  return true;
+}
+
+async function syncSiteDataToSupabase() {
+  var sb = await loadSupabase();
+  if (!sb) {
+    await seedLocalDefaults();
+    return { ok: true, added: 0, message: 'Local data populated from verified website files.' };
+  }
+  var snap = await loadVerifiedSnapshot();
+  var specs = [
+    { key: 'events', table: 'events', unique: 'title' },
+    { key: 'members', table: 'members', unique: 'name' },
+    { key: 'news', table: 'news', unique: 'title' },
+    { key: 'gallery', table: 'gallery', unique: 'caption' },
+    { key: 'youthHub', table: 'youth_hub_entries', unique: 'title' }
+  ];
+  var totalAdded = 0;
+  for (var i = 0; i < specs.length; i++) {
+    var sp = specs[i];
+    var existingRes = await sb.from(sp.table).select(sp.unique);
+    if (existingRes.error) {
+      return { ok: false, message: 'Table "' + sp.table + '" sync failed: ' + existingRes.error.message + ' (Run supabase/schema.sql first.)' };
+    }
+    var seen = {};
+    (existingRes.data || []).forEach(function (r) {
+      if (r[sp.unique]) seen[String(r[sp.unique]).trim().toLowerCase()] = true;
+    });
+    var toInsert = (snap[sp.key] || []).filter(function (row) {
+      var val = row[sp.unique];
+      return val && !seen[String(val).trim().toLowerCase()];
+    }).map(function (row) {
+      var copy = Object.assign({}, row);
+      delete copy.id;
+      return copy;
+    });
+    if (toInsert.length) {
+      var ins = await sb.from(sp.table).insert(toInsert);
+      if (ins.error) {
+        return { ok: false, message: 'Insert into "' + sp.table + '" failed: ' + ins.error.message };
+      }
+      totalAdded += toInsert.length;
+    }
+  }
+  return { ok: true, added: totalAdded, message: totalAdded ? ('Synced ' + totalAdded + ' verified records into Supabase.') : 'Supabase already contains all verified records.' };
+}
+
 /* ---- Expose public API ---- */
 window.nabaCMS = {
-  isEnabled:      function () { return true; },  // always true (local-mode is still "enabled")
-  isLive:         function () { return !!(window.NABA_SUPABASE_ENABLED || window.NABA_FIREBASE_ENABLED) && !localUser(); },
-  login:          login,
-  logout:         logout,
-  onAuthChange:   onAuthChange,
-  listItems:      listItems,
-  addItem:        addItem,
-  updateItem:     updateItem,
-  deleteItem:     deleteItem,
-  submitPublic:   submitPublic,
-  fetchPublic:    fetchPublic,
-  uploadImage:    uploadImage,
-  getSiteSetting: getSiteSetting,
-  setSiteSetting: setSiteSetting
+  isEnabled:            function () { return true; },  // always true (local-mode is still "enabled")
+  isLive:               function () { return !!(window.NABA_SUPABASE_ENABLED || window.NABA_FIREBASE_ENABLED) && !localUser(); },
+  login:                login,
+  sendMagicLink:        sendMagicLink,
+  logout:               logout,
+  onAuthChange:         onAuthChange,
+  listItems:            listItems,
+  addItem:              addItem,
+  updateItem:           updateItem,
+  deleteItem:           deleteItem,
+  submitPublic:         submitPublic,
+  fetchPublic:          fetchPublic,
+  uploadImage:          uploadImage,
+  getSiteSetting:       getSiteSetting,
+  setSiteSetting:       setSiteSetting,
+  seedLocalDefaults:    seedLocalDefaults,
+  syncSiteDataToSupabase: syncSiteDataToSupabase
 };
 
 

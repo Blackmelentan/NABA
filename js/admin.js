@@ -24,11 +24,19 @@ function showLogin(cms){
   root.innerHTML = '';
   root.appendChild(document.getElementById('tpl-login').content.cloneNode(true));
   var form = document.getElementById('loginForm');
+  var magicBtn = document.getElementById('magicLinkBtn');
+  var errEl = document.getElementById('loginError');
+  var okEl = document.getElementById('loginSuccess');
+
   form.addEventListener('submit', async function(e){
     e.preventDefault();
     var email = document.getElementById('loginEmail').value.trim();
     var pw = document.getElementById('loginPassword').value;
-    var errEl = document.getElementById('loginError');
+    if (okEl) { okEl.classList.remove('show'); okEl.textContent = ''; }
+    if (!pw) {
+      errEl.textContent = 'Enter your password, or click "Email me a Magic Sign-In Link".';
+      return;
+    }
     errEl.textContent = 'Signing in…';
     var res = await cms.login(email, pw);
     if (res.ok) {
@@ -37,9 +45,35 @@ function showLogin(cms){
     }
     errEl.textContent = res.message;
   });
+
+  if (magicBtn) {
+    magicBtn.addEventListener('click', async function(){
+      var email = document.getElementById('loginEmail').value.trim();
+      errEl.textContent = '';
+      if (okEl) { okEl.classList.remove('show'); okEl.textContent = ''; }
+      if (!email) {
+        errEl.textContent = 'Enter your staff email address first.';
+        return;
+      }
+      magicBtn.disabled = true;
+      var res = await cms.sendMagicLink(email, 'admin.html');
+      magicBtn.disabled = false;
+      if (res.ok && okEl) {
+        okEl.textContent = res.message;
+        okEl.classList.add('show');
+      } else {
+        errEl.textContent = res.message || 'Could not send magic link.';
+      }
+    });
+  }
 }
 
-function showDashboard(cms, user){
+function setTabCount(name, count){
+  var el = document.querySelector('.tab-count[data-count-for="' + name + '"]');
+  if (el) el.textContent = '(' + count + ')';
+}
+
+async function showDashboard(cms, user){
   root.innerHTML = '';
   root.appendChild(document.getElementById('tpl-dashboard').content.cloneNode(true));
   document.getElementById('whoami').textContent = '— ' + (user.email || '');
@@ -47,8 +81,9 @@ function showDashboard(cms, user){
 
   /* Supabase connection status badge */
   var badge = document.getElementById('dbStatusBadge');
+  var isLive = !!(cms.isLive && cms.isLive());
   if (badge) {
-    if (cms.isLive && cms.isLive()) {
+    if (isLive) {
       badge.textContent = '● Live (Supabase)';
       badge.style.background = '#e8f5e9';
       badge.style.color = '#2e7d32';
@@ -56,7 +91,27 @@ function showDashboard(cms, user){
       badge.textContent = '◎ Local Mode';
       badge.style.background = '#fff3e0';
       badge.style.color = '#e65100';
+      if (cms.seedLocalDefaults) await cms.seedLocalDefaults();
     }
+  }
+
+  var syncBtn = document.getElementById('syncSiteDataBtn');
+  var syncBanner = document.getElementById('syncStatusBanner');
+  if (syncBtn && cms.syncSiteDataToSupabase) {
+    syncBtn.addEventListener('click', async function(){
+      syncBtn.disabled = true;
+      syncBtn.textContent = 'Syncing…';
+      var res = await cms.syncSiteDataToSupabase();
+      syncBtn.disabled = false;
+      syncBtn.textContent = 'Sync Site Data';
+      if (syncBanner) {
+        syncBanner.style.display = 'block';
+        syncBanner.textContent = res.message;
+      }
+      if (res.ok && res.added > 0) {
+        showDashboard(cms, user);
+      }
+    });
   }
 
   document.getElementById('adminTabs').addEventListener('click', function(e){
@@ -68,7 +123,12 @@ function showDashboard(cms, user){
     document.querySelectorAll('.admin-panel').forEach(function(p){ p.classList.toggle('active', p.dataset.panel === panel); });
   });
 
-  wireCollection(cms, 'events', renderEventRow, buildEventForm);
+  wireCollection(cms, 'events', renderEventRow, buildEventForm, function(items){
+    if (isLive && items.length === 0 && syncBanner) {
+      syncBanner.style.display = 'block';
+      syncBanner.innerHTML = 'Your live Supabase database currently has 0 events. Click <strong>Sync Site Data</strong> above to import all verified events, directory businesses, news, gallery photos, and Youth Hub resources.';
+    }
+  });
   wireCollection(cms, 'news', renderNewsRow, buildNewsForm);
   wireCollection(cms, 'gallery', renderGalleryRow, buildGalleryForm);
   wireCollection(cms, 'members', renderMemberRow, buildMemberForm);
@@ -195,7 +255,7 @@ function renderNewsletterRow(item){
 }
 
 /* ---------------- Wiring helpers ---------------- */
-function wireCollection(cms, name, rowFn, formFn){
+function wireCollection(cms, name, rowFn, formFn, onData){
   var listEl = document.querySelector('.admin-list[data-list="'+name+'"]');
   var form = document.querySelector('form[data-add="'+name+'"]');
   if (!listEl) return;
@@ -217,6 +277,8 @@ function wireCollection(cms, name, rowFn, formFn){
   }
 
   cms.listItems(name, function(items){
+    setTabCount(name, items.length);
+    if (onData) onData(items);
     listEl.innerHTML = items.length ? '' : '<p class="admin-empty">Nothing here yet.</p>';
     items.forEach(function(item){
       var row = document.createElement('div');
@@ -286,6 +348,7 @@ function wireReadOnly(cms, name, rowFn){
   var listEl = document.querySelector('.admin-list[data-list="'+name+'"]');
   if (!listEl) return;
   cms.listItems(name, function(items){
+    setTabCount(name, items.length);
     listEl.innerHTML = items.length ? '' : '<p class="admin-empty">No submissions yet.</p>';
     items.forEach(function(item){
       var row = document.createElement('div');
@@ -321,6 +384,7 @@ function wireNewsletter(cms){
 
   cms.listItems('newsletterSignups', function(items){
     subscribers = items;
+    setTabCount('newsletterSignups', items.length);
     if (!listEl) return;
     listEl.innerHTML = items.length ? '' : '<p class="admin-empty">No subscribers yet.</p>';
     items.forEach(function(item){

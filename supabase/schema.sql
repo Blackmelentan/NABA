@@ -120,12 +120,43 @@ create table if not exists public.newsletter_signups (
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
--- Ensure status column exists on pre-existing tables before creating RLS policies
+-- Ensure columns exist on pre-existing tables before creating RLS policies or running seed_data.sql
+alter table public.events add column if not exists date text;
+alter table public.events add column if not exists end_date text;
+alter table public.events add column if not exists location text;
+alter table public.events add column if not exists category text default 'Community';
+alter table public.events add column if not exists description text;
+alter table public.events add column if not exists link text;
+alter table public.events add column if not exists image_url text;
 alter table public.events add column if not exists status text default 'published';
+
+alter table public.news add column if not exists tag text default 'News';
+alter table public.news add column if not exists excerpt text;
+alter table public.news add column if not exists body text;
+alter table public.news add column if not exists image_url text;
 alter table public.news add column if not exists status text default 'published';
+
+alter table public.gallery add column if not exists caption text;
+alter table public.gallery add column if not exists category text default 'Community';
+alter table public.gallery add column if not exists image_url text;
 alter table public.gallery add column if not exists status text default 'published';
+
+alter table public.members add column if not exists category text default 'Community';
+alter table public.members add column if not exists location text;
+alter table public.members add column if not exists phone text;
+alter table public.members add column if not exists email text;
+alter table public.members add column if not exists website text;
+alter table public.members add column if not exists description text;
+alter table public.members add column if not exists image_url text;
 alter table public.members add column if not exists status text default 'published';
+
+alter table public.youth_hub_entries add column if not exists category text default 'Mentorship';
+alter table public.youth_hub_entries add column if not exists eligibility text;
+alter table public.youth_hub_entries add column if not exists deadline text;
+alter table public.youth_hub_entries add column if not exists description text;
+alter table public.youth_hub_entries add column if not exists link text;
 alter table public.youth_hub_entries add column if not exists status text default 'published';
+
 alter table public.volunteer_applications add column if not exists status text default 'new';
 alter table public.partner_enquiries add column if not exists status text default 'new';
 alter table public.contact_messages add column if not exists status text default 'new';

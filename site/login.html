@@ -32,64 +32,77 @@
 
   <div class="progress-bar" id="progressBar"></div>
   <header class="site-header">
-    <div class="ticker-wrap">
+    <div class="ticker-wrap" aria-live="off" aria-atomic="false">
       <div class="ticker">
-        <span>Youth Hub is now live · Mentorship applications open</span>
-        <span>Edinburgh → Lagos Road Trip · 6 Nov 2027</span>
-        <span>70+ Community Businesses Listed</span>
-        <span>Youth Hub is now live · Mentorship applications open</span>
-        <span>Edinburgh → Lagos Road Trip · 6 Nov 2027</span>
-        <span>70+ Community Businesses Listed</span>
+        <span data-i18n="ticker.1">Youth Hub is now live &middot; Mentorship applications open</span>
+        <span data-i18n="ticker.2">Edinburgh to Lagos Road Trip &middot; 6 Nov 2027</span>
+        <span data-i18n="ticker.3">70+ Community Businesses Listed</span>
+        <span data-i18n="ticker.1">Youth Hub is now live &middot; Mentorship applications open</span>
+        <span data-i18n="ticker.2">Edinburgh to Lagos Road Trip &middot; 6 Nov 2027</span>
+        <span data-i18n="ticker.3">70+ Community Businesses Listed</span>
       </div>
+      <button type="button" id="tickerPauseBtn" class="ticker-pause" aria-label="Pause announcements" title="Pause announcements">&#x275A;&#x275A;</button>
     </div>
     <div class="wrap">
       <nav class="nav" aria-label="Primary">
-        <a class="brand" href="index.html" aria-label="NABA — home">
-          <span class="brand__badge"><img src="assets/logo-light.png" alt="" width="68" height="68"></span>
+        <div class="header-pre-brand">
+          <div class="header-socials" aria-label="NABA on social media">
+            <a href="https://www.tiktok.com/@nabacommunity" class="header-social-link header-social-link--tiktok" aria-label="TikTok" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.74a4.85 4.85 0 0 1-1.01-.05Z"/></svg></a>
+            <a href="https://www.facebook.com/profile.php?id=61578371739909" class="header-social-link header-social-link--facebook" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+            <a href="https://www.instagram.com/nabacommunity/" class="header-social-link header-social-link--instagram" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg></a>
+            <a href="https://www.youtube.com/@nabacommunity" class="header-social-link header-social-link--youtube" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+          </div>
+        </div>
+        <a class="brand" href="./" aria-label="NABA &middot; Home">
+          <span class="brand__badge"><img src="assets/logo-light.png" alt="NABA logo" width="56" height="66"></span>
           <span class="brand__name"><b>National African &amp;</b><span>Black Association</span></span>
         </a>
         <ul class="nav__links" id="nav-links">
-          <li><a href="index.html">Home</a></li>
-          <li><a href="directory.html">Community</a></li>
-          <li><a href="events.html">Events</a></li>
-          <li><a href="activities.html">Activities</a></li>
-          <li><a href="news.html">News</a></li>
-          <li><a href="about.html">About Us</a></li>
-          <li><a href="embassy.html">Embassies</a></li>
-          <li><a href="useful-information.html">Useful Contacts</a></li>
-          <li><a href="contact.html">Contact Us</a></li>
-          <li class="has-dropdown"><a href="youth-hub.html">More ▾</a>
-            <div class="dropdown">
-              <a href="youth-hub.html">Youth Hub (New)</a>
-              <a href="cuisine.html">African Cuisine</a>
-              <a href="volunteer.html">Volunteering</a>
-              <a href="impact.html">Impact Tree</a>
-              <a href="gallery.html">Photo Gallery</a>
-              <a href="legacy.html">Legacy of Sheku Bayoh</a>
+          <li><a href="./" data-i18n="nav.home">Home</a></li>
+          <li class="has-dropdown">
+            <a href="events.html" aria-expanded="false" data-i18n="nav.events">Events</a>
+            <div class="dropdown" role="menu">
+              <a href="events.html" role="menuitem">All Events</a>
+              <a href="activities.html" role="menuitem">Activities</a>
             </div>
           </li>
+          <li class="has-dropdown">
+            <a href="about.html" aria-expanded="false" data-i18n="nav.about">About</a>
+            <div class="dropdown" role="menu">
+              <a href="about.html" role="menuitem">About NABA</a>
+              <a href="impact.html" role="menuitem">Our Impact</a>
+              <a href="legacy.html" role="menuitem">Legacy of Sheku Bayoh</a>
+              <a href="safeguarding.html" role="menuitem">Safeguarding</a>
+              <a href="accessibility.html" role="menuitem">Accessibility</a>
+              <a href="privacy.html" role="menuitem">Privacy Policy</a>
+            </div>
+          </li>
+          <li class="has-dropdown">
+            <a href="volunteer.html" aria-expanded="false" data-i18n="nav.involved">Get Involved</a>
+            <div class="dropdown" role="menu">
+              <a href="volunteer.html" role="menuitem">Volunteering &amp; Careers</a>
+              <a href="youth-hub.html" role="menuitem">Youth Hub</a>
+              <a href="news.html" role="menuitem">News &amp; Updates</a>
+            </div>
+          </li>
+          <li class="has-dropdown">
+            <a href="directory.html" aria-expanded="false" data-i18n="nav.resources">Resources</a>
+            <div class="dropdown" role="menu">
+              <a href="directory.html" role="menuitem">Community Directory</a>
+              <a href="cuisine.html" role="menuitem">Black Businesses in Scotland</a>
+              <a href="map.html" role="menuitem">Community Map</a>
+              <a href="embassy.html" role="menuitem">Embassies &amp; Consulates</a>
+              <a href="useful-information.html" role="menuitem">Useful Contacts</a>
+              <a href="gallery.html" role="menuitem">Photo Gallery</a>
+            </div>
+          </li>
+          <li><a href="contact.html" data-i18n="nav.contact">Contact</a></li>
         </ul>
         <div class="nav__actions">
-          <button class="icon-btn" id="searchBtn" aria-label="Search the site" data-i18n="search"
-            data-i18n-attr="aria-label" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <circle cx="11" cy="11" r="5.5" fill="none" stroke="currentColor" stroke-width="1.9" />
-              <path d="M16 16L21 21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
-            </svg></button>
-          <button class="icon-btn" id="langBtn" aria-label="Change language" data-i18n="lang.choose"
-            data-i18n-attr="aria-label" data-lang="en" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"
-              focusable="false">
-              <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8" />
-              <path d="M3 12h18M12 3c2.8 2.9 4.3 5.9 4.3 9S14.8 18.1 12 21c-2.8-2.9-4.3-5.9-4.3-9S9.2 5.9 12 3Z"
-                fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-            </svg></button>
-          <a class="icon-btn" href="login.html" id="accountBtn" aria-label="Account" data-i18n="account"
-            data-i18n-attr="aria-label"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.9" />
-              <path d="M5 19c1.6-3.1 4.1-4.7 7-4.7s5.4 1.6 7 4.7" fill="none" stroke="currentColor" stroke-width="1.9"
-                stroke-linecap="round" />
-            </svg></a>
-          <button class="nav__toggle" id="menuBtn" aria-label="Open menu" aria-expanded="false"
-            aria-controls="nav-links"><span></span></button>
+          <button class="icon-btn" id="searchBtn" aria-label="Search the site" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="5.5"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button>
+          <button class="icon-btn" id="langBtn" aria-label="Change language" type="button" data-lang="en"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3c-2.8 3 -4.3 6 -4.3 9s1.5 6 4.3 9c2.8-3 4.3-6 4.3-9s-1.5-6-4.3-9z"/></svg></button>
+          <a class="icon-btn" href="login.html" id="accountBtn" aria-label="My account"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></a>
+          <button class="nav__toggle" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links" type="button"><span></span></button>
         </div>
       </nav>
     </div>
@@ -196,7 +209,7 @@
             okEl.classList.add('show');
             setTimeout(function () { window.location.href = 'dashboard.html'; }, 600);
           } else {
-            var otp = await sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: window.location.origin + '/dashboard.html' } });
+            var otp = await sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: new URL('dashboard.html', window.location.href).href } });
             if (otp.error) { errEl.textContent = otp.error.message; return; }
             okEl.textContent = 'Check your inbox — we sent a sign-in link to ' + email + '.';
             okEl.classList.add('show');
@@ -211,58 +224,34 @@
   <footer class="site-footer">
     <div class="wrap">
       <div class="newsletter">
-        <h4>Stay in the loop</h4>
-        <p>Cultural weeks, town halls, and road trip updates — straight to your inbox.</p>
+        <h4 data-i18n="footer.newsletter">Stay in the loop</h4>
+        <p data-i18n="footer.newsletter.sub">Cultural weeks, town halls, and road trip updates straight to your inbox.</p>
         <form data-form data-collection="newsletterSignups">
-          <input type="email" name="email" required placeholder="you@email.com">
-          <button type="submit">Join</button>
+          <input type="email" name="email" required placeholder="you@email.com" data-i18n-ph="footer.newsletter.ph">
+          <button type="submit" data-i18n="footer.newsletter.btn">Join</button>
         </form>
-        <div class="success-msg" style="margin-top:10px;">Subscribed — welcome to NABA.</div>
+        <div class="success-msg">Subscribed &middot; welcome to NABA.</div>
       </div>
       <div class="footer-top">
         <div>
           <div class="footer-brand">
-            <img src="assets/logo-light.png" alt="NABA crest" width="68" height="68">
+            <img src="assets/logo-dark.png" alt="NABA logo" width="110" height="92" onerror="this.src='assets/logo-light.png'">
             <b>National African &amp;<br>Black Association</b>
           </div>
-          <p style="max-width:34ch;opacity:.85;font-size:.9rem;">Our community is our strength — connecting African and
-            Black communities across Scotland to trusted services, culture, and each other.</p>
+          <p class="footer-tagline" data-i18n="footer.tagline">Our community is our strength &middot; connecting African and Black communities across Scotland to trusted services, culture, and each other.</p>
           <div class="social-row">
-            <a href="https://www.tiktok.com/@nabacommunity" aria-label="TikTok" target="_blank"
-              rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
-                fill="currentColor">
-                <path
-                  d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.74a4.85 4.85 0 0 1-1.01-.05Z" />
-              </svg></a>
-            <a href="https://www.facebook.com/profile.php?id=61578371739909" aria-label="Facebook" target="_blank"
-              rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
-                fill="currentColor">
-                <path
-                  d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-              </svg></a>
-            <a href="https://www.instagram.com/nabacommunity/" aria-label="Instagram" target="_blank"
-              rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
-                fill="currentColor">
-                <path
-                  d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z" />
-              </svg></a>
-            <a href="https://www.youtube.com/@nabacommunity" aria-label="YouTube" target="_blank"
-              rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
-                fill="currentColor">
-                <path
-                  d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-              </svg></a>
+            <a href="https://www.tiktok.com/@nabacommunity" aria-label="TikTok" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.74a4.85 4.85 0 0 1-1.01-.05Z"/></svg></a>
+            <a href="https://www.facebook.com/profile.php?id=61578371739909" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+            <a href="https://www.instagram.com/nabacommunity/" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg></a>
+            <a href="https://www.youtube.com/@nabacommunity" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
           </div>
         </div>
         <div class="footer-col">
-          <h4>Explore</h4>
+          <h4 data-i18n="footer.explore">Explore</h4>
           <ul>
             <li><a href="about.html">About Us</a></li>
-            <li><a href="activities.html">Activities</a></li>
             <li><a href="directory.html">Community</a></li>
-            <li><a href="embassy.html">Embassies</a></li>
             <li><a href="events.html">Events</a></li>
-            <li><a href="useful-information.html">Useful Contacts</a></li>
             <li><a href="news.html">News</a></li>
             <li><a href="gallery.html">Gallery</a></li>
             <li><a href="youth-hub.html">Youth Hub</a></li>
@@ -270,32 +259,32 @@
           </ul>
         </div>
         <div class="footer-col">
-          <h4>Offices</h4>
+          <h4 data-i18n="footer.offices">Offices</h4>
           <address><b>Glasgow</b><br>Parkhead Schoolhouse, 135 Westmuir St<br>Glasgow, G31 5EX</address>
-          <address style="margin-top:14px;"><b>Edinburgh</b><br>Gyleview House, 3 Redheughs Rigg<br>Edinburgh, EH12 9DQ
-          </address>
-          <address style="margin-top:14px;"><b>Glasgow Correspondence Office</b><br>Clyde Offices, 2nd Floor<br>48 West
-            George Street, Glasgow, G2 1BP</address>
+          <address style="margin-top:14px;"><b>Edinburgh</b><br>Gyleview House, 3 Redheughs Rigg<br>Edinburgh, EH12 9DQ</address>
+          <address style="margin-top:14px;"><b>Glasgow Correspondence</b><br>Clyde Offices, 2nd Floor<br>48 West George St, Glasgow, G2 1BP</address>
         </div>
         <div class="footer-col">
-          <h4>Connect</h4>
+          <h4 data-i18n="footer.connect">Connect</h4>
           <ul>
-            <li><a href="volunteer.html">Volunteering &amp; Partnerships</a></li>
+            <li><a href="volunteer.html">Get Involved</a></li>
             <li><a href="volunteer.html#careers">Careers &amp; Vacancies</a></li>
-            <li><a href="cuisine.html">Cuisine</a></li>
+            <li><a href="cuisine.html">Black Businesses in Scotland</a></li>
             <li><a href="contact.html">Contact us</a></li>
-            <li><a href="tel:07990753498">07990 753498</a></li>
+            <li><a href="tel:07990753498">07990 753 498</a></li>
             <li><a href="mailto:admin@nabaorg.uk">admin@nabaorg.uk</a></li>
           </ul>
         </div>
       </div>
       <div class="footer-bar">
-        <span>&copy; <span id="year">2026</span> National African &amp; Black Association.</span>
+        <span>&copy; <span id="year">2026</span> <span data-i18n="footer.copyright">National African &amp; Black Association.</span></span>
         <ul>
-          <li><a href="privacy.html">Privacy</a></li>
-          <li><a href="accessibility.html">Accessibility</a></li>
-          <li><a href="safeguarding.html">Safeguarding</a></li>
+          <li><a href="privacy.html" data-i18n="footer.privacy">Privacy</a></li>
+          <li><a href="accessibility.html" data-i18n="footer.accessibility">Accessibility</a></li>
+          <li><a href="safeguarding.html" data-i18n="footer.safeguarding">Safeguarding</a></li>
+          <li><a href="admin.html" data-i18n="footer.stafflogin">Staff Login</a></li>
         </ul>
+        <span style="display:block;opacity:.8;margin-top:8px;" data-i18n="footer.credit">Web design by Kaabu Technologies</span>
       </div>
     </div>
   </footer>

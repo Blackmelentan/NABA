@@ -376,6 +376,10 @@
   /* ---- Inject on DOMContentLoaded or immediately if ready ---- */
   function initLayout() {
     /* Use one generated header on every public and admin page. */
+    var oldSkip = document.querySelector('.skip-link');
+    if (oldSkip) oldSkip.remove();
+    var oldPb = document.querySelector('.progress-bar');
+    if (oldPb) oldPb.remove();
     var oldHeader = document.querySelector('.site-header');
     if (oldHeader) oldHeader.remove();
     document.body.insertAdjacentHTML('afterbegin', buildHeader());
@@ -430,16 +434,16 @@
       document.body.appendChild(fs);
     }
 
-    /* Check if page has its own static footer */
-    if (!document.querySelector('.site-footer')) {
-      document.body.insertAdjacentHTML('beforeend', buildFooter());
-    } else {
-      patchExistingFooter();
-    }
+    /* Use one generated footer on every public and admin page. */
+    var oldFooter = document.querySelector('.site-footer');
+    if (oldFooter) oldFooter.remove();
+    document.body.insertAdjacentHTML('beforeend', buildFooter());
 
     /* Footer year */
     var yr = document.getElementById('year');
     if (yr) yr.textContent = new Date().getFullYear();
+
+    document.documentElement.classList.add('layout-ready');
   }
 
   if (document.readyState === 'loading') {

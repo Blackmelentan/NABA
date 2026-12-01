@@ -23,26 +23,58 @@ function fmtDate(ts){
   }catch(e){ return { day:'—', month:'' }; }
 }
 
+function normText(s){ return String(s||'').replace(/\s+/g,' ').trim().toLowerCase(); }
+
+function existingTitles(container, selector){
+  var map = {};
+  container.querySelectorAll(selector).forEach(function(el){
+    var k = normText(el.textContent);
+    if (k) map[k] = true;
+  });
+  return map;
+}
+
 async function renderEvents(cms){
   var listEl = document.getElementById('eventList');
   if (!listEl) return;
   var items = await cms.fetchPublic('events');
   if (!items.length) return;
+  var seen = existingTitles(listEl, 'h3, .faq-q span:first-child');
+  var isGrid = listEl.classList.contains('event-grid');
+  document.querySelectorAll('[data-dynamic-event]').forEach(function(n){ n.remove(); });
   items.forEach(function(ev){
-        var el = document.createElement('div');
-        el.className = 'faq-item';
-        el.innerHTML = '<button class="faq-q" aria-expanded="false"><span>' +
-          (ev.date ? escapeHtml(ev.date) + ' — ' : '') + escapeHtml(ev.title||'Untitled event') +
-          '</span><span class="plus">+</span></button>' +
-          '<div class="faq-a"><p>' + escapeHtml(ev.description||'') +
-          (ev.location ? ' <strong>(' + escapeHtml(ev.location) + ')</strong>' : '') + '</p></div>';
-        var btn = el.querySelector('.faq-q');
-        btn.addEventListener('click', function(){
-          var wasOpen = el.classList.contains('open');
-          el.parentElement.querySelectorAll('.faq-item').forEach(function(i){ i.classList.remove('open'); i.querySelector('.faq-q').setAttribute('aria-expanded','false'); });
-          if(!wasOpen){ el.classList.add('open'); btn.setAttribute('aria-expanded','true'); }
-        });
-        listEl.prepend(el);
+    var key = normText(ev.title);
+    if (!key || seen[key]) return;
+    seen[key] = true;
+    var el = document.createElement(isGrid ? 'article' : 'div');
+    if (isGrid) {
+      var img = ev.image_url || ev.imageUrl || 'assets/culturalweek.jpg';
+      var desc = ev.description || 'Details available from NABA.';
+      el.className = 'event-card';
+      el.setAttribute('data-dynamic-event','1');
+      el.innerHTML =
+        '<div class="event-card__media"><img src="'+escapeAttr(img)+'" alt="'+escapeAttr(ev.title||'')+'" loading="lazy"></div>' +
+        '<div class="event-card__body">' +
+          '<div class="event-card__meta"><span>'+escapeHtml(ev.date||'')+'</span><span>'+escapeHtml(ev.location||'Scotland')+'</span></div>' +
+          '<h3>'+escapeHtml(ev.title||'Untitled event')+'</h3>' +
+          '<p>'+escapeHtml(desc)+'</p>' +
+        '</div>';
+    } else {
+      el.className = 'faq-item';
+      el.setAttribute('data-dynamic-event','1');
+      el.innerHTML = '<button class="faq-q" aria-expanded="false"><span>' +
+        (ev.date ? escapeHtml(ev.date) + ' — ' : '') + escapeHtml(ev.title||'Untitled event') +
+        '</span><span class="plus">+</span></button>' +
+        '<div class="faq-a"><p>' + escapeHtml(ev.description||'') +
+        (ev.location ? ' <strong>(' + escapeHtml(ev.location) + ')</strong>' : '') + '</p></div>';
+      var btn = el.querySelector('.faq-q');
+      btn.addEventListener('click', function(){
+        var wasOpen = el.classList.contains('open');
+        el.parentElement.querySelectorAll('.faq-item').forEach(function(i){ i.classList.remove('open'); i.querySelector('.faq-q').setAttribute('aria-expanded','false'); });
+        if(!wasOpen){ el.classList.add('open'); btn.setAttribute('aria-expanded','true'); }
+      });
+    }
+    listEl.prepend(el);
   });
 }
 
@@ -51,7 +83,11 @@ async function renderNews(cms){
   if (!grid) return;
   var items = await cms.fetchPublic('news');
     document.querySelectorAll('.media-card[data-dynamic]').forEach(function(n){ n.remove(); });
+    var seen = existingTitles(grid, '.media-card h3');
     items.forEach(function(n){
+      var key = normText(n.title);
+      if (!key || seen[key]) return;
+      seen[key] = true;
       var img = n.image_url || n.imageUrl;
       var el = document.createElement('div');
       el.className = 'media-card reveal in';
@@ -72,9 +108,12 @@ async function renderGallery(cms){
   if (!grid) return;
   var items = await cms.fetchPublic('gallery');
     document.querySelectorAll('.gallery-item[data-dynamic]').forEach(function(n){ n.remove(); });
+    var seen = existingTitles(grid, '.gallery-item figcaption');
     items.forEach(function(g){
       var img = g.image_url || g.imageUrl;
-      if (!img) return;
+      var key = normText(g.caption);
+      if (!img || (key && seen[key])) return;
+      if (key) seen[key] = true;
       var fig = document.createElement('figure');
       fig.className = 'gallery-item reveal in';
       fig.setAttribute('data-dynamic','1');
@@ -90,7 +129,11 @@ async function renderMembers(cms){
   var items = await cms.fetchPublic('members');
   var isBizGrid = grid.id === 'bizGrid';
     document.querySelectorAll('[data-dynamic-member]').forEach(function(n){ n.remove(); });
+    var seen = existingTitles(grid, '.biz-card__title, .dir-card h3');
     items.forEach(function(m){
+      var key = normText(m.name);
+      if (!key || seen[key]) return;
+      seen[key] = true;
       var img = m.image_url || m.imageUrl || 'assets/food-spread.jpg';
       var el = document.createElement('div');
       if (isBizGrid) {
@@ -133,7 +176,11 @@ async function renderYouthHub(cms){
   if (!grid) return;
   var items = await cms.fetchPublic('youthHub');
     document.querySelectorAll('.resource-card[data-dynamic]').forEach(function(n){ n.remove(); });
+    var seen = existingTitles(document.getElementById('resources'), '.resource-card h4');
     items.forEach(function(y){
+      var key = normText(y.title);
+      if (!key || seen[key]) return;
+      seen[key] = true;
       var el = document.createElement('a');
       el.className = 'resource-card reveal in';
       el.setAttribute('data-dynamic','1');
