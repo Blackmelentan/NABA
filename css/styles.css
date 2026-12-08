@@ -33,6 +33,7 @@
   --ease-spring:cubic-bezier(.34,1.56,.64,1);
 }
 *,*::before,*::after{box-sizing:border-box;}
+[hidden]{display:none !important;}
 html{scroll-behavior:smooth;overflow-x:hidden;}
 body{
   margin:0;background:var(--cream);color:var(--ink);font-family:var(--f-ui);
@@ -522,6 +523,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 .form-note{font-size:.82rem;color:var(--muted);margin-top:10px;text-align:center;}
 .success-msg{display:none;background:var(--tan);border:2px solid var(--gold-deep);color:var(--ink);padding:14px 16px;font-size:.88rem;margin-top:14px;border-radius:var(--radius-xs);font-weight:700;}
 .success-msg.show{display:block;}
+.success-msg.error{background:#fff0ee;border-color:#b3261e;color:#7a1b16;}
+.newsletter-consent{display:flex;align-items:flex-start;gap:8px;font-size:.78rem;line-height:1.45;margin:10px 0;color:var(--muted);}
+.newsletter-consent input{flex:0 0 auto;margin-top:3px;}
 
 /* =====================================================================
    CUISINE
@@ -845,34 +849,7 @@ html.contrast .outline-fill{-webkit-text-stroke-width:2.5px;}
 [data-expand]{cursor:pointer;}
 [data-expand]:hover{outline:2px solid var(--gold-deep);outline-offset:2px;}
 
-/* =====================================================================
-   ASK NABA — rule-based FAQ assistant (keyword-matched, not an LLM)
-   ===================================================================== */
 .faq-a .sort-btn{margin-top:12px;display:inline-flex;}
-.assistant-launcher{position:fixed;bottom:18px;left:18px;z-index:155;width:48px;height:48px;border-radius:50%;
-  background:var(--ink);color:var(--gold);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;
-  box-shadow:var(--shadow-lg);transition:.25s;cursor:pointer;}
-.assistant-launcher:hover{transform:scale(1.08);background:var(--espresso);}
-.assistant-launcher svg{width:22px;height:22px;display:block;stroke:currentColor;fill:none;}
-.assistant-panel,.assistant-fab+.assistant-panel{position:fixed;bottom:76px;left:18px;z-index:155;width:min(350px,calc(100vw - 36px));
-  background:var(--cream);border:1.5px solid var(--gold);border-radius:18px;box-shadow:var(--shadow-lg);
-  display:none;flex-direction:column;max-height:65vh;overflow:hidden;}
-.assistant-panel.open:not([hidden]){display:flex;}
-.assistant-panel[hidden]{display:none !important;visibility:hidden !important;pointer-events:none !important;}
-.assistant-head{background:var(--espresso);color:var(--cream);padding:14px 16px;font-family:var(--f-display);
-  font-size:.85rem;text-transform:uppercase;letter-spacing:-.2px;display:flex;justify-content:space-between;align-items:center;}
-.assistant-head button{background:none;border:0;color:var(--gold);font-size:1rem;}
-.assistant-body{padding:14px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px;}
-.assistant-msg{max-width:85%;padding:10px 13px;border-radius:12px;font-size:.84rem;line-height:1.5;}
-.assistant-msg.bot{background:var(--tan);align-self:flex-start;border-bottom-left-radius:2px;}
-.assistant-msg.user{background:var(--gold);color:var(--espresso);align-self:flex-end;border-bottom-right-radius:2px;font-weight:600;}
-.assistant-quick{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px;}
-.assistant-quick button{font-size:.68rem;font-weight:700;padding:6px 10px;border-radius:14px;border:1px solid var(--hairline);background:#fff7ea;color:var(--muted);}
-.assistant-quick button:hover{border-color:var(--gold-deep);color:var(--ink);}
-.assistant-form{display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--hairline);}
-.assistant-form input{flex:1;background:#fff7ea;border:1px solid var(--hairline);border-radius:20px;padding:9px 14px;font-size:.84rem;outline:none;font-family:var(--f-ui);}
-.assistant-form input:focus{border-color:var(--gold-deep);}
-.assistant-form button{background:var(--gold);color:var(--espresso);border:0;width:38px;height:38px;border-radius:50%;flex-shrink:0;font-weight:700;}
 
 /* ---------- prose (long-form content pages) ---------- */
 .prose{max-width:74ch;}
@@ -895,6 +872,9 @@ html.contrast .outline-fill{-webkit-text-stroke-width:2.5px;}
 .gallery-item figcaption{padding:10px 12px;font-size:.82rem;color:var(--muted);line-height:1.4;}
 
 /* ---------- admin dashboard ---------- */
+body.admin-page > .site-header,
+body.admin-page > .progress-bar{display:none !important;}
+body.admin-page{min-height:100vh;background:#f8f2e7;}
 .admin-shell{max-width:1100px;margin:0 auto;padding:30px var(--gutter) 80px;}
 .admin-setup{max-width:640px;margin:60px auto;padding:30px;background:#fff7ea;border:1px solid var(--hairline);border-radius:var(--radius-md);}
 .admin-setup ol{padding-left:1.2em;line-height:1.8;}
@@ -923,7 +903,7 @@ html.contrast .outline-fill{-webkit-text-stroke-width:2.5px;}
 .admin-panel.active{display:block;}
 /* Fallback flat tabs style (keep .admin-tabs for backward compat) */
 .admin-tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;margin:0;padding-bottom:0;}
-.admin-grid{display:grid;grid-template-columns:340px 1fr;gap:26px;align-items:start;}
+.admin-grid{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:26px;align-items:start;}
 @media (max-width:820px){.admin-grid{grid-template-columns:1fr;}}
 @media (max-width:640px){
   .admin-topbar{padding:12px var(--gutter);}
@@ -1307,27 +1287,9 @@ html[dir="rtl"] .nav__links a:hover::after,
 html[dir="rtl"] .nav__links a[aria-current="page"]::after {
   left: 0;
 }
-html[dir="rtl"] .asst-msg--bot {
-  border-bottom-left-radius: 12px;
-  border-bottom-right-radius: 2px;
-  align-self: flex-end;
-}
-html[dir="rtl"] .asst-msg--user {
-  border-bottom-right-radius: 12px;
-  border-bottom-left-radius: 2px;
-  align-self: flex-start;
-}
 html[dir="rtl"] .help-now-btn {
   right: auto;
   left: 16px;
-}
-html[dir="rtl"] .assistant-fab {
-  left: auto;
-  right: 16px;
-}
-html[dir="rtl"] .assistant-panel {
-  left: auto;
-  right: 16px;
 }
 
 /* ================================================================
@@ -1499,34 +1461,6 @@ html[dir="rtl"] .brand {
   opacity: 1;
   margin-top: 10px;
 }
-
-/* ================================================================
-   AST PANEL (layout.js injects .asst-* classes)
-   ============================================================== */
-.assistant-fab{position:fixed;bottom:70px;left:16px;z-index:155;width:52px;height:52px;border-radius:50%;
-  background:var(--ink);color:var(--gold);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;
-  box-shadow:var(--shadow-lg);transition:.25s;cursor:pointer;}
-.assistant-fab:hover{transform:scale(1.08);}
-.assistant-fab svg{width:24px;height:24px;stroke:var(--gold);fill:none;}
-.asst-header{background:var(--espresso);color:var(--cream);padding:14px 16px;font-family:var(--f-display);
-  font-size:.85rem;text-transform:uppercase;letter-spacing:-.2px;display:flex;justify-content:space-between;align-items:center;
-  border-radius:16px 16px 0 0;}
-.asst-header span{font-weight:700;}
-.asst-close{background:none;border:0;color:var(--gold);font-size:1.2rem;cursor:pointer;line-height:1;padding:2px 6px;}
-.asst-messages{padding:14px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px;}
-.asst-msg{max-width:85%;padding:10px 13px;border-radius:12px;font-size:.84rem;line-height:1.5;}
-.asst-msg--bot{background:var(--tan);align-self:flex-start;border-bottom-left-radius:2px;}
-.asst-msg--user{background:var(--gold);color:var(--espresso);align-self:flex-end;border-bottom-right-radius:2px;font-weight:600;}
-.asst-quick{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px;}
-.asst-quick-btn{font-size:.68rem;font-weight:700;padding:6px 10px;border-radius:14px;border:1px solid var(--hairline);
-  background:#fff7ea;color:var(--muted);cursor:pointer;}
-.asst-quick-btn:hover{border-color:var(--gold-deep);color:var(--ink);}
-.asst-form{display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--hairline);}
-.asst-form input{flex:1;background:#fff7ea;border:1px solid var(--hairline);border-radius:20px;padding:9px 14px;
-  font-size:.84rem;outline:none;font-family:var(--f-ui);}
-.asst-form input:focus{border-color:var(--gold-deep);}
-.asst-form button{background:var(--gold);color:var(--espresso);border:0;width:38px;height:38px;
-  border-radius:50%;flex-shrink:0;font-weight:700;cursor:pointer;font-size:1.1rem;}
 
 /* ================================================================
    SEARCH OVERLAY extras

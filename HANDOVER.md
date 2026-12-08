@@ -67,7 +67,7 @@ Every item below is left blank or marked in `site-config.json` so no unverified 
 - **Useful Contacts & Safeguarding (`useful-information.html`, `safeguarding.html`):** Replaced `0800 111 4191` with NHS 24 `111`, Breathing Space `0800 83 85 87`, Police `101`, Victim Support Scotland `0800 160 1985`, and NSPCC `0808 800 5000`; added out-of-hours child protection route; clarified ethnicity categories as NABA's proposed categories.
 - **Youth Hub (`youth-hub.html`):** Updated `"Launching 2026"` → `"Now Live"`; replaced `"DBS-checked"` → `"PVG-checked (Disclosure Scotland)"`; added under-16 parent/guardian consent check; removed public funder-exploring cards.
 - **Gallery (`gallery.html`):** Fixed `"No photos yet"` empty message displaying below existing photos.
-- **Trust, Login & Footers (`login.html`, all `*.html`, `js/layout.js`):** Disabled unverified email-only login bypass; removed `"Staff Login"` from public footers; removed unverified `"SCIO Registered Charity"` claims; removed TikTok tracking parameters.
+- **Admin & Footers (`admin.html`, all `*.html`, `js/layout.js`):** Removed unverified email-only and local-demo login paths; staff access now requires an invited Supabase account with an assigned role; removed `"Staff Login"` from public footers; removed unverified `"SCIO Registered Charity"` claims; removed TikTok tracking parameters.
 - **Directory Images (`assets/community_data.json`, `directory.html`):** Matched all 45 imageless community entries to unique photos in `assets/media/` and added `?q=` / `?filter=` URL support.
 - **Impact (`impact.html`):** Renamed to `"Our Impact"`, removed carbon-offset disclaimer and `"accounts created on this device"` fake counter.
 

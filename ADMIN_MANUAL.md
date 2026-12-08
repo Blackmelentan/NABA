@@ -9,16 +9,11 @@ Live Site: `https://nabagobal.org` | Admin Portal: `/admin.html` | Supabase Proj
 
 Open `/admin.html` in your browser (for example, `http://localhost:8000/admin.html` locally or `https://nabagobal.org/admin.html` live).
 
-### A. Live Backend Mode (Supabase Connected)
-Because [js/supabase-config.js](js/supabase-config.js) is configured with the live Supabase project (`qaxozohjsbezanbazrhz.supabase.co`), `admin.html` authenticates against **Supabase Auth**.
-1. Sign in with the staff email and password created in **Supabase Dashboard → Authentication → Users** (recommended email: `admin@nabaorg.uk`).
-2. The top bar will display **`● Live (Supabase)`** in green.
+The admin portal authenticates with Supabase Auth and requires an assigned staff role. There is no local or browser-storage login. When Supabase is unavailable, the portal reports the connection error and does not claim that changes were saved.
 
-### B. Local / Offline Fallback Mode
-If Supabase is unreachable or disabled, `admin.html` falls back to browser `localStorage` mode:
-- **Email:** `admin@nabaorg.uk`
-- **Password:** `naba1234`
-- The top bar will display **`◎ Local Mode`** in amber.
+1. Sign in with an invited account created in **Supabase Dashboard → Authentication → Users**.
+2. The account must also have a row in `public.staff_roles`; an Auth account without an assigned role cannot access the dashboard.
+3. The top bar displays **`● Live (Supabase)`** after successful authentication and role verification.
 
 ---
 
@@ -33,24 +28,42 @@ If you are setting up a fresh Supabase project or verifying the existing one (`q
    - `events`, `news`, `gallery`, `members`, `youth_hub_entries` (public content)
    - `volunteer_applications`, `partner_enquiries`, `contact_messages`, `newsletter_signups` (public form inbox)
    - `site_settings` (Top Ribbon / ticker configuration)
-3. Also run the two migration scripts in order if upgrading an existing database:
-   - [supabase/migrations/20261129150000_secure_cms_rls.sql](supabase/migrations/20261129150000_secure_cms_rls.sql) — locks down Row Level Security so public visitors only see `published` items and only authenticated staff can edit/delete or read inbox submissions.
+3. For an existing database, run the migration scripts in order:
+   - [supabase/migrations/20261129150000_secure_cms_rls.sql](supabase/migrations/20261129150000_secure_cms_rls.sql) — applies the public read and submission policies.
    - [supabase/migrations/20261130000000_site_settings_ticker.sql](supabase/migrations/20261130000000_site_settings_ticker.sql) — creates the `site_settings` table for the Top Ribbon control.
+   - [supabase/migrations/20261208110000_staff_role_permissions.sql](supabase/migrations/20261208110000_staff_role_permissions.sql) — adds staff roles, form fields/consent enforcement, and role-based permissions.
 
 ### Step 2: Create the Storage Bucket for Photos
 1. In Supabase Dashboard, go to **Storage → New bucket**.
 2. Name the bucket **`naba-site`** and toggle **Public bucket = ON**.
 3. The policies in `supabase/schema.sql` allow public read access (`select`) and authenticated staff upload/update/delete (`insert`, `update`, `delete`).
 
-### Step 3: Create Staff Admin Login(s)
+### Step 3: Invite Staff and Assign Roles
 1. Go to **Authentication → Users → Add user → Create new user**.
-2. Enter the staff email (e.g., `admin@nabaorg.uk`) and a strong password, and check **Auto Confirm User**.
-3. Repeat for any additional NABA web administrators.
+2. Enter the staff email and a strong password, and check **Auto Confirm User**. Disable public sign-ups in **Authentication → Settings**.
+3. Copy the new user’s UUID from **Authentication → Users**. Assign the initial owner in SQL Editor using that actual UUID:
+
+   ```sql
+   insert into public.staff_roles (user_id, role)
+   values ('REPLACE_WITH_AUTH_USER_UUID', 'owner');
+   ```
+
+4. An owner can add further staff by inserting each invited user’s UUID with one of these roles:
+
+   | Role | Access |
+   |---|---|
+   | `owner` | Manage content, settings, and staff roles; read and manage submissions |
+   | `editor` | Manage content, settings, and submissions |
+   | `moderator` | Read submissions only |
+   | `viewer` | Read published content only |
+
+   No account receives a role automatically. Use the actual Auth UUID; do not keep the placeholder text.
 
 ### Step 4: Verify Client Config
 In [js/supabase-config.js](js/supabase-config.js) (and mirrored in `site/js/supabase-config.js`):
 - `PROJECT_REF = 'qaxozohjsbezanbazrhz'`
-- `SUPABASE_PUBLISHABLE_KEY` is set to the public `sb_publishable_...` / anon key (never put the `service_role` secret key in frontend JS!).
+- `SUPABASE_PUBLISHABLE_KEY` is the public `sb_publishable_...` / anon key. It is intended for browser use; Row Level Security must protect all database access.
+- Never place a `service_role` secret key in frontend code or publish it in this repository.
 
 ---
 
@@ -110,12 +123,12 @@ git push origin main
 
 ## 6. Quick Troubleshooting
 
-For detailed fixes, also see [TROUBLESHOOTING.md](TROUBLESHOOTING.md), [SETUP.md](SETUP.md), and [DEPLOY.md](DEPLOY.md).
+For detailed fixes, see [docs/TROUBLESHOOTING_GUIDE.md](docs/TROUBLESHOOTING_GUIDE.md), [docs/SUPABASE_SETUP_GUIDE.md](docs/SUPABASE_SETUP_GUIDE.md), and [DEPLOY.md](DEPLOY.md).
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | Top-right header icons show as empty boxes | Browser cached an older `js/layout.js` or `css/styles.css` | Hard-refresh (`Ctrl + Shift + R`) and verify latest commit is deployed on GitHub Pages. |
-| Admin login fails with "Incorrect email or password" | Live Supabase Auth is active and user wasn't created in Supabase yet | Create the user in **Supabase → Authentication → Users** (the `naba1234` password only applies in offline Local Mode). |
-| Top Ribbon changes only show in current browser | `site_settings` table not yet created in Supabase | Run [supabase/migrations/20261130000000_site_settings_ticker.sql](supabase/migrations/20261130000000_site_settings_ticker.sql) in the Supabase SQL Editor. |
+| Staff can authenticate but cannot open the dashboard | Staff role is missing | Assign the invited account a row in `public.staff_roles`; see Step 3. |
+| Top Ribbon update fails | `site_settings` table or owner/editor role is missing | Run the listed migrations and confirm the account has `owner` or `editor`. |
 | Photo upload fails in Admin | `naba-site` Storage bucket missing or private | In Supabase Storage, ensure bucket `naba-site` exists with **Public bucket = ON** and storage policies from `supabase/schema.sql` applied. |
 | Public page doesn't show newly added Event/News | Item Visibility is set to `draft` instead of `published` | Edit the item in Admin and change Visibility to **Published**. |

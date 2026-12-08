@@ -53,11 +53,12 @@ After creating the schema, apply the RLS (Row Level Security) policies:
 1. In the SQL Editor, click **+ New query**
 2. Open [`supabase/migrations/20261129150000_secure_cms_rls.sql`](../supabase/migrations/20261129150000_secure_cms_rls.sql)
 3. Paste and **Run**
+4. Repeat with `20261130000000_site_settings_ticker.sql`, then `20261208110000_staff_role_permissions.sql`.
 
 This ensures:
 - Public visitors can only **read** items with `status = 'published'`
-- Only authenticated staff can **create, edit, delete** items
-- Form submissions (volunteers, partners, contacts) can be **submitted** publicly but **only read by authenticated staff**
+- Public form submissions can be **inserted** but not read publicly
+- Staff access is assigned by role; unassigned accounts cannot access content or submissions
 
 ---
 
@@ -73,18 +74,31 @@ This bucket stores all uploaded photos from the admin portal (gallery, news, mem
 
 ---
 
-## Step 5: Create Admin Staff Login(s)
+## Step 5: Invite Staff and Assign Roles
 
 1. In the left sidebar, click **Authentication**
 2. Click **Users** → **Add user** → **Create new user**
 3. Fill in:
-   - **Email:** `admin@nabaorg.uk` (or any staff email)
-   - **Password:** a strong password (at least 12 characters)
+   - **Email:** the staff member's NABA email
+   - **Password:** a unique strong password
    - Check **Auto Confirm User** ✓
 4. Click **Create user**
-5. Repeat for each additional staff administrator
+5. Disable public sign-ups in **Authentication → Settings**. Staff accounts must be invited.
+6. Copy the new user’s UUID from **Authentication → Users** and assign the initial owner in SQL Editor:
 
-> These credentials are what you use to log into `https://nabagobal.org/admin.html`.
+   ```sql
+   insert into public.staff_roles (user_id, role)
+   values ('REPLACE_WITH_AUTH_USER_UUID', 'owner');
+   ```
+
+7. An owner can grant invited staff the `editor`, `moderator`, or `viewer` role. No role is granted automatically.
+
+| Role | Access |
+|---|---|
+| `owner` | Manage content, settings, and staff roles; read/manage submissions |
+| `editor` | Manage content, settings, and submissions |
+| `moderator` | Read submissions only |
+| `viewer` | Read published content only |
 
 ---
 
@@ -108,16 +122,11 @@ To verify or find the key:
 After completing setup:
 
 1. Open `https://nabagobal.org/admin.html`
-2. Log in with the staff credentials you created in Step 5
-3. The status badge in the top-right should show **"● Live (Supabase)"** in green
-4. Try adding a test event in the Events tab
-5. Visit `https://nabagobal.org/events.html` and confirm the event appears
-6. Delete the test event from admin
+2. Log in with an invited account that has an assigned staff role
+3. Confirm the dashboard shows the account email and its role
+4. If testing a content change, use a draft record and remove it after verification
 
-If the badge shows **"◎ Local Mode"**, check:
-- The `naba-site` storage bucket exists and is public
-- The correct anon key is in `js/supabase-config.js`
-- The database tables were created (SQL Editor → Table Editor → check all 10 tables exist)
+If sign-in succeeds but the dashboard does not open, verify the role row in `public.staff_roles` and confirm all three migrations have been applied. The site does not provide a local/demo admin login.
 
 ---
 
@@ -138,9 +147,9 @@ If the badge shows **"◎ Local Mode"**, check:
 
 | Problem | Solution |
 |---------|----------|
-| Admin shows "Local Mode" after login | Storage bucket not created, or anon key mismatch |
-| Photos don't upload | Storage bucket `naba-site` is not public |
-| Can't see submitted forms in admin | RLS migration not run — run `20261129150000_secure_cms_rls.sql` |
+| Staff can sign in but cannot open the dashboard | Missing role row or staff-role migration |
+| Photos don't upload | Storage bucket `naba-site` is not public, or user lacks `owner`/`editor` role |
+| Inbox is unavailable | Apply `20261208110000_staff_role_permissions.sql` and verify the user's role |
 | Top Ribbon doesn't update from admin | `site_settings` table missing — run `20261130000000_site_settings_ticker.sql` |
 | "Invalid login credentials" error | User not created in Supabase Auth → Users, or wrong password |
 

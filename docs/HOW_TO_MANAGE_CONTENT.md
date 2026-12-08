@@ -11,7 +11,6 @@ Admin Portal: `https://nabagobal.org/admin.html`
 2. Enter your staff email and password (created by the technical administrator in Supabase)
 3. The header will show **"● Live (Supabase)"** in green — this means you are connected to the live database
 
-> **Offline fallback:** If the green badge does not appear and shows **"◎ Local Mode"**, you can still log in with `admin@nabaorg.uk` / `naba1234` — but changes will only save to your browser and will NOT go live on the website.
 
 ---
 

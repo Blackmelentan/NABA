@@ -102,7 +102,7 @@
         <div class="nav__actions">
           <button class="icon-btn" id="searchBtn" aria-label="Search the site" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="5.5"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button>
           <button class="icon-btn" id="langBtn" aria-label="Change language" type="button" data-lang="en"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3c-2.8 3 -4.3 6 -4.3 9s1.5 6 4.3 9c2.8-3 4.3-6 4.3-9s-1.5-6-4.3-9z"/></svg></button>
-          <a class="icon-btn" href="login.html" id="accountBtn" aria-label="My account"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></a>
+
           <button class="nav__toggle" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links" type="button"><span></span></button>
         </div>
       </nav>
@@ -138,25 +138,6 @@
       <path d="M5 15l7-7 7 7" />
     </svg></button>
   <div class="toast" id="toast"></div>
-
-  <button class="assistant-launcher" id="assistantLauncher" aria-label="Ask NABA" type="button"><svg viewBox="0 0 24 24"
-      aria-hidden="true" focusable="false">
-      <path d="M6 18.5 3 21V6.8A2.8 2.8 0 0 1 5.8 4h12.4A2.8 2.8 0 0 1 21 6.8v7.4A2.8 2.8 0 0 1 18.2 17H6Z" fill="none"
-        stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-      <path d="M8 9h8M8 12h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-    </svg></button>
-  <div class="assistant-panel" id="assistantPanel" role="dialog" aria-labelledby="assistantTitle" aria-modal="false"
-    hidden>
-    <div class="assistant-head"><span id="assistantTitle" style="display:flex;align-items:center;gap:8px;"><img
-          src="assets/crest.png" alt="" width="20" height="20" style="object-fit:contain;">Ask NABA</span><button
-        id="assistantClose" aria-label="Close">✕</button></div>
-    <div class="assistant-body" id="assistantBody"></div>
-    <div class="assistant-quick" id="assistantQuick"></div>
-    <form class="assistant-form" id="assistantForm">
-      <input type="text" id="assistantInput" placeholder="Ask a question..." autocomplete="off">
-      <button type="submit" aria-label="Send">&rarr;</button>
-    </form>
-  </div>
 
   <main id="main">
 
@@ -997,14 +978,13 @@
           <li><a href="privacy.html" data-i18n="footer.privacy">Privacy</a></li>
           <li><a href="accessibility.html" data-i18n="footer.accessibility">Accessibility</a></li>
           <li><a href="safeguarding.html" data-i18n="footer.safeguarding">Safeguarding</a></li>
-          <li><a href="admin.html" data-i18n="footer.stafflogin">Staff Login</a></li>
+
         </ul>
         <span style="display:block;opacity:.8;margin-top:8px;" data-i18n="footer.credit">Web design by Kaabu Technologies</span>
       </div>
     </div>
   </footer>
 
-  <script src="js/auth.js"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/layout.js"></script>
@@ -1133,7 +1113,7 @@
 
       var calendar = document.createElement('section');
       calendar.className = 'section';
-      calendar.innerHTML = '<div class="wrap"><p class="eyebrow">Event Calendar</p><div class="sec-head"><h2 class="display">Plan ahead</h2></div><div id="nabaCalendar" style="overflow-x:auto"></div></div>'; 
+      calendar.innerHTML = '<div class="wrap"><p class="eyebrow">Event Calendar</p><div class="sec-head"><h2 class="display">Plan ahead</h2></div><div id="nabaCalendar" style="overflow-x:auto"></div></div>';
       var gridSection = document.querySelector('[aria-labelledby="ev-h"]');
       if (gridSection) gridSection.parentNode.insertBefore(calendar, gridSection);
 

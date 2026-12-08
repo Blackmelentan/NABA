@@ -1,26 +1,19 @@
-# Deploying this site
+# Deployment
 
-This repo contains a static site in the `site/` directory. The project can be deployed to Netlify or Vercel.
+The site is static HTML, CSS, JavaScript, and assets; it has no build step.
 
-Netlify (recommended quick start)
+## GitHub Pages
 
-1. Create a new site → Import from Git.
-2. Select your repository.
-3. Set `Publish directory` to `site`.
-4. Add environment variables (Site → Site settings → Build & deploy → Environment):
-   - `SUPABASE_URL` = https://<project-ref>.supabase.co
-   - `SUPABASE_ANON_KEY` = <anon-key>
-5. Deploy site.
+The workflow in `.github/workflows/deploy.yml` deploys the repository root on pushes to `main`. The root is the GitHub Pages copy.
 
-Vercel (quick start)
+## Netlify
 
-1. Create a new project → Import Git repo.
-2. In Project settings → General: set `Root Directory` to `/` (we use `vercel.json` to map requests to `site`).
-3. Add Environment Variables in Vercel dashboard:
-   - `SUPABASE_URL` and `SUPABASE_ANON_KEY` (as above).
-4. Deploy.
+Import the repository and set the publish directory to `site`. This mirror is kept in sync with the root for shared pages, styles, and scripts.
 
-Notes
-- Do not commit service role keys or other secrets.
-- For Supabase, prefer adding client-side `anon` key as an environment variable; keep any server-only keys out of the frontend.
-- If you want me to wire CI/CD, I can also add a GitHub Action to run a basic validation step before deploy.
+## Vercel
+
+Import the repository with the root directory `/`. The checked-in `vercel.json` routes requests to the `site/` mirror.
+
+## Supabase configuration
+
+`js/supabase-config.js` (and `site/js/supabase-config.js`) includes the browser-safe publishable key. These files are served to visitors; they must never contain a Supabase `service_role` key. Database policies and staff roles enforce access. Adding deployment environment variables does not alter this static configuration.

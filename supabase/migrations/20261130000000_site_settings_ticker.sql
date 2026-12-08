@@ -18,10 +18,7 @@ CREATE POLICY "Public read site_settings"
   USING (true);
 
 DROP POLICY IF EXISTS "Auth write site_settings" ON public.site_settings;
-CREATE POLICY "Auth write site_settings"
-  ON public.site_settings FOR ALL
-  USING (auth.role() = 'authenticated')
-  WITH CHECK (auth.role() = 'authenticated');
+-- Staff write access is added by 20261208110000_staff_role_permissions.sql.
 
 INSERT INTO public.site_settings (key, value)
 VALUES (

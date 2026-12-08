@@ -216,9 +216,6 @@
             '<button class="icon-btn" id="langBtn" aria-label="Change language" type="button" data-lang="en">' +
               '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3c-2.8 3 -4.3 6 -4.3 9s1.5 6 4.3 9c2.8-3 4.3-6 4.3-9s-1.5-6-4.3-9z"/></svg>' +
             '</button>' +
-            '<a class="icon-btn" href="login.html" id="accountBtn" aria-label="My account">' +
-              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>' +
-            '</a>' +
             '<button class="nav__toggle" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links" type="button">' +
               '<span></span>' +
             '</button>' +
@@ -258,30 +255,7 @@
       '</div>' +
 
       /* Toast notification */
-      '<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>' +
-
-      /* Chat assistant launcher */
-      '<button class="assistant-fab" id="assistantLauncher" aria-label="Open chat assistant" type="button">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-          '<path d="M6 18.5 3 21V6.8A2.8 2.8 0 0 1 5.8 4h12.4A2.8 2.8 0 0 1 21 6.8v7.4A2.8 2.8 0 0 1 18.2 17H6Z" ' +
-            'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' +
-          '<path d="M8 9h8M8 12h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
-        '</svg>' +
-      '</button>' +
-
-      /* Chat assistant panel */
-      '<div class="assistant-panel" id="assistantPanel" role="dialog" aria-labelledby="assistantTitle" aria-modal="false" hidden>' +
-        '<div class="asst-header">' +
-          '<span id="assistantTitle">NABA Assistant</span>' +
-          '<button class="asst-close" id="assistantClose" aria-label="Close assistant" type="button">&times;</button>' +
-        '</div>' +
-        '<div class="asst-messages" id="assistantMessages"></div>' +
-        '<div class="asst-quick" id="assistantQuick"></div>' +
-        '<form class="asst-form" id="assistantForm">' +
-          '<input type="text" id="assistantInput" placeholder="Ask a question…" autocomplete="off">' +
-          '<button type="submit" aria-label="Send">&#9654;</button>' +
-        '</form>' +
-      '</div>';
+      '<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>';
 
     return html;
   }
@@ -297,6 +271,7 @@
           '<p data-i18n="footer.newsletter.sub">Cultural weeks, town halls, and road trip updates straight to your inbox.</p>' +
           '<form data-form data-collection="newsletterSignups">' +
             '<input type="email" name="email" required placeholder="you@email.com" data-i18n-ph="footer.newsletter.ph">' +
+            '<label class="newsletter-consent"><input type="checkbox" name="consent" required><span data-i18n="footer.newsletter.consent">I agree to receive email updates from NABA. I can ask NABA to remove my address at any time.</span></label>' +
             '<button type="submit" data-i18n="footer.newsletter.btn">Join</button>' +
           '</form>' +
           '<div class="success-msg">Subscribed &middot; welcome to NABA.</div>' +
@@ -364,7 +339,6 @@
             '<li><a href="privacy.html" data-i18n="footer.privacy">Privacy</a></li>' +
             '<li><a href="accessibility.html" data-i18n="footer.accessibility">Accessibility</a></li>' +
             '<li><a href="safeguarding.html" data-i18n="footer.safeguarding">Safeguarding</a></li>' +
-            '<li><a href="admin.html" data-i18n="footer.stafflogin">Staff Login</a></li>' +
           '</ul>' +
           '<span style="display:block;opacity:.8;margin-top:8px;" data-i18n="footer.credit">Web design by Kaabu Technologies</span>' +
         '</div>' +
@@ -438,6 +412,12 @@
     var oldFooter = document.querySelector('.site-footer');
     if (oldFooter) oldFooter.remove();
     document.body.insertAdjacentHTML('beforeend', buildFooter());
+    var consentText = document.querySelector('.newsletter-consent [data-i18n="footer.newsletter.consent"]');
+    if (consentText && window.NABA_I18N && window.NABA_I18N.t('footer.newsletter.consent') === 'footer.newsletter.consent') {
+      consentText.textContent = 'I agree to receive email updates from NABA. I can ask NABA to remove my address at any time.';
+      consentText.removeAttribute('data-i18n');
+    }
+    if (window.NABA_I18N && window.NABA_I18N.apply) window.NABA_I18N.apply();
 
     /* Footer year */
     var yr = document.getElementById('year');
@@ -545,29 +525,6 @@
       );
     }
 
-    if (!document.getElementById('assistantLauncher')) {
-      document.body.insertAdjacentHTML('beforeend',
-        '<button class="assistant-fab" id="assistantLauncher" aria-label="Open chat assistant" type="button">' +
-          '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-            '<path d="M6 18.5 3 21V6.8A2.8 2.8 0 0 1 5.8 4h12.4A2.8 2.8 0 0 1 21 6.8v7.4A2.8 2.8 0 0 1 18.2 17H6Z" ' +
-              'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' +
-            '<path d="M8 9h8M8 12h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
-          '</svg>' +
-        '</button>' +
-        '<div class="assistant-panel" id="assistantPanel" role="dialog" aria-labelledby="assistantTitle" aria-modal="false" hidden>' +
-          '<div class="asst-header">' +
-            '<span id="assistantTitle">NABA Assistant</span>' +
-            '<button class="asst-close" id="assistantClose" aria-label="Close assistant" type="button">&times;</button>' +
-          '</div>' +
-          '<div class="asst-messages" id="assistantMessages"></div>' +
-          '<div class="asst-quick" id="assistantQuick"></div>' +
-          '<form class="asst-form" id="assistantForm">' +
-            '<input type="text" id="assistantInput" placeholder="Ask a question…" autocomplete="off">' +
-            '<button type="submit" aria-label="Send">&#9654;</button>' +
-          '</form>' +
-        '</div>'
-      );
-    }
   }
 
   function patchExistingFooter() {

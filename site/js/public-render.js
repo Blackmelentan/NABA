@@ -2,7 +2,7 @@
    NABA — public content renderer
    Injects published Events / News / Gallery / Directory items
    from the configured backend into the existing static pages.
-   No-ops completely if Firebase isn't configured — the static
+   No-ops completely if Supabase isn't configured — the static
    content already on each page is the fallback, always.
    ===================================================================== */
 import {} from "./cms.js"; // ensures load order isn't required; cms.js attaches window.nabaCMS itself
@@ -53,7 +53,7 @@ async function renderEvents(cms){
       el.className = 'event-card';
       el.setAttribute('data-dynamic-event','1');
       el.innerHTML =
-        '<div class="event-card__media"><img src="'+escapeAttr(img)+'" alt="'+escapeAttr(ev.title||'')+'" loading="lazy"></div>' +
+        '<div class="event-card__media"><img src="'+escapeAttr(img)+'" alt="'+escapeAttr(ev.image_alt||ev.title||'')+'" loading="lazy"></div>' +
         '<div class="event-card__body">' +
           '<div class="event-card__meta"><span>'+escapeHtml(ev.date||'')+'</span><span>'+escapeHtml(ev.location||'Scotland')+'</span></div>' +
           '<h3>'+escapeHtml(ev.title||'Untitled event')+'</h3>' +
@@ -93,7 +93,7 @@ async function renderNews(cms){
       el.className = 'media-card reveal in';
       el.setAttribute('data-dynamic','1');
       el.innerHTML =
-        (img ? '<img src="'+escapeAttr(img)+'" alt="'+escapeAttr(n.title||'')+'">' : '') +
+        (img ? '<img src="'+escapeAttr(img)+'" alt="'+escapeAttr(n.image_alt||n.title||'')+'">' : '') +
         '<div class="mc-body"><div class="mc-tag">'+escapeHtml(n.tag||'News')+'</div>' +
         '<h3>'+escapeHtml(n.title||'Untitled')+'</h3>' +
         '<p>'+escapeHtml(n.excerpt || n.body || '')+'</p>' +
@@ -117,7 +117,7 @@ async function renderGallery(cms){
       var fig = document.createElement('figure');
       fig.className = 'gallery-item reveal in';
       fig.setAttribute('data-dynamic','1');
-      fig.innerHTML = '<img src="'+escapeAttr(img)+'" alt="'+escapeAttr(g.caption||'')+'" loading="lazy">' +
+      fig.innerHTML = '<img src="'+escapeAttr(img)+'" alt="'+escapeAttr(g.image_alt||g.caption||'')+'" loading="lazy">' +
         '<figcaption>'+escapeHtml(g.caption||'')+'</figcaption>';
       grid.prepend(fig);
     });
@@ -141,7 +141,7 @@ async function renderMembers(cms){
         el.setAttribute('data-dynamic-member','1');
         el.innerHTML =
           '<div class="biz-card__img">' +
-          '<img src="'+escapeAttr(img)+'" alt="'+escapeAttr(m.name||'')+'" loading="lazy">' +
+          '<img src="'+escapeAttr(img)+'" alt="'+escapeAttr(m.image_alt||m.name||'')+'" loading="lazy">' +
           (m.location ? '<span class="biz-card__badge">'+escapeHtml(m.location)+'</span>' : '') +
           '</div>' +
           '<div class="biz-card__body">' +
@@ -158,7 +158,7 @@ async function renderMembers(cms){
         el.className = 'dir-card card reveal in';
         el.setAttribute('data-dynamic-member','1');
         el.innerHTML =
-          (img ? '<div class="dir-card__img"><img src="'+escapeAttr(img)+'" alt="'+escapeAttr(m.name||'')+'"></div>' : '') +
+          (img ? '<div class="dir-card__img"><img src="'+escapeAttr(img)+'" alt="'+escapeAttr(m.image_alt||m.name||'')+'"></div>' : '') +
           '<div class="dir-card__body">' +
           '<span class="tag">'+escapeHtml(m.category||'Business')+'</span>' +
           '<h3>'+escapeHtml(m.name||'Untitled')+'</h3>' +

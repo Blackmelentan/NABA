@@ -5,9 +5,8 @@
    Region:  AWS EU-West-1 (Ireland)
    Domain:  nabagobal.org
 
-   The deploy workflow injects the public anon key from the
-   SUPABASE_ANON_KEY repository secret. Local development may provide it
-   through a meta tag or window.__SUPABASE_ANON_KEY.
+   The publishable key is intended for browser use. Row Level Security
+   protects database access; never place a service-role key here.
    ===================================================================== */
 
 (function () {
@@ -34,9 +33,7 @@
 
   if (!window.NABA_SUPABASE_ENABLED) {
     console.warn(
-      '[NABA] Supabase credentials not set — running in local-storage mode.\n' +
-      'Set the SUPABASE_ANON_KEY GitHub Actions secret or provide a local\n' +
-      'meta[name="supabase-anon-key"] value to connect the live backend.'
+      '[NABA] Supabase is not configured. Admin access and form submissions are unavailable.'
     );
   }
 })();

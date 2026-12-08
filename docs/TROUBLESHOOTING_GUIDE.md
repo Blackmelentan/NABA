@@ -96,23 +96,18 @@ If that doesn't work, open **DevTools → Application → Storage → Clear site
 
 ### ❌ Admin login shows "Incorrect email or password"
 
-**Local mode:** Use `admin@nabaorg.uk` and password `naba1234`
 
 **Live mode (Supabase):** You must create a user in [Supabase Auth → Users](https://supabase.com/dashboard/project/qaxozohjsbezanbazrhz/auth/users). The default password is NOT auto-created — a Supabase admin must set it up.
 
 ---
 
-### ❌ Admin shows "◎ Local Mode" (amber badge) instead of "● Live"
+### ❌ Staff can sign in but cannot open the dashboard
 
-**Cause:** The admin portal can't reach Supabase (or Supabase isn't set up yet).
+**Cause:** The account is not assigned a staff role, or the role migration has not been applied.
 
-**This is NORMAL for local testing.** In local mode:
-- Login works with `admin@nabaorg.uk` / `naba1234`
-- Content saves to your **browser's localStorage** only
-- Changes will NOT appear on the live website
-- Completely safe for testing admin features
+**Fix:** Apply `supabase/migrations/20261208110000_staff_role_permissions.sql` and ensure the invited account has a row in `public.staff_roles`. No local/demo admin login is available.
 
-**To go live:** Complete the [Supabase setup guide](SUPABASE_SETUP_GUIDE.md).
+If the admin page says the live service is unavailable, check the browser console and verify the Supabase project URL and public publishable key in `js/supabase-config.js`.
 
 ---
 
@@ -154,7 +149,7 @@ If that doesn't work, open **DevTools → Application → Storage → Clear site
 
 **Check 1 — Status:** Make sure the item's **Status** is set to `published` (not `draft`).
 
-**Check 2 — Supabase connected:** The status badge in admin must show **"● Live (Supabase)"** in green. If it shows "Local Mode", changes only save in your browser.
+**Check 2 — Staff access verified:** Sign in with an invited Auth account that has an assigned `owner`, `editor`, `moderator`, or `viewer` role. Changes are never saved to browser storage as a substitute for Supabase.
 
 **Check 3 — Hard refresh** the public page: `Ctrl + Shift + R`
 
@@ -216,32 +211,7 @@ If that doesn't work, open **DevTools → Application → Storage → Clear site
 
 ### ❌ Changed the ribbon in admin but it's not showing on the site
 
-**Local mode:** Top Ribbon saves to `localStorage` — changes appear in your current browser only. This is correct behaviour when Supabase is not connected.
-
-**Live mode:** Requires the `site_settings` table in Supabase.
-
-**Fix — Run this SQL** in [Supabase SQL Editor](https://supabase.com/dashboard/project/qaxozohjsbezanbazrhz/sql):
-
-```sql
--- From: supabase/migrations/20261130000000_site_settings_ticker.sql
-CREATE TABLE IF NOT EXISTS public.site_settings (
-  key   text PRIMARY KEY,
-  value jsonb NOT NULL DEFAULT '{}'::jsonb,
-  updated_at timestamptz DEFAULT now()
-);
-
-ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Public can read settings" ON public.site_settings
-  FOR SELECT USING (true);
-
-CREATE POLICY "Authenticated staff can manage settings" ON public.site_settings
-  FOR ALL USING (auth.role() = 'authenticated');
-
-INSERT INTO public.site_settings (key, value)
-VALUES ('ticker', '{"enabled": true, "items": ["Youth Hub is now live · Mentorship applications open", "Edinburgh to Lagos Road Trip · 6 Nov 2027", "70+ Community Businesses Listed"]}')
-ON CONFLICT (key) DO NOTHING;
-```
+**Fix:** The `site_settings` table must exist and the signed-in user must have the `owner` or `editor` role. Apply the migrations in order from [SUPABASE_SETUP_GUIDE.md](SUPABASE_SETUP_GUIDE.md); do not add a generic authenticated-write policy.
 
 ---
 
@@ -254,7 +224,7 @@ If something is broken, run through this list:
 | Local server running? | Open `http://localhost:8000/` — should load the homepage |
 | Correct URL? | URL should start with `http://localhost:8000/` not `file:///` |
 | Hard refreshed? | `Ctrl + Shift + R` |
-| Admin badge green? | `admin.html` → top bar shows "● Live (Supabase)" |
+| Staff role assigned? | `public.staff_roles` contains the invited Auth user's UUID |
 | Supabase tables created? | [Table Editor](https://supabase.com/dashboard/project/qaxozohjsbezanbazrhz/editor) → 10 tables listed |
 | Storage bucket public? | [Storage](https://supabase.com/dashboard/project/qaxozohjsbezanbazrhz/storage/buckets) → `naba-site` → Public = ON |
 | Admin user exists? | [Auth → Users](https://supabase.com/dashboard/project/qaxozohjsbezanbazrhz/auth/users) → at least 1 user listed |

@@ -26,8 +26,7 @@ python -m http.server 8000
 # → http://localhost:8000/admin.html  (admin portal)
 ```
 
-**Admin login (local/offline):** `admin@nabaorg.uk` / `naba1234`  
-**Admin login (live):** Supabase email + password — set up in [Supabase Auth](https://supabase.com/dashboard/project/qaxozohjsbezanbazrhz/auth/users)
+**Admin login:** Invite-only Supabase staff account — configure users in [Supabase Auth](https://supabase.com/dashboard/project/qaxozohjsbezanbazrhz/auth/users)
 
 ---
 
@@ -55,12 +54,11 @@ NABA/
 ├── js/
 │   ├── layout.js       ← Shared header/footer injector
 │   ├── main.js         ← Nav, search, modals, FAQ, accessibility
-│   ├── cms.js          ← CMS abstraction (Supabase + localStorage fallback)
+│   ├── cms.js          ← Supabase CMS and form submission logic
 │   ├── public-render.js ← Renders published content on public pages
 │   ├── admin.js        ← Admin portal logic
 │   ├── supabase-config.js ← Supabase connection
 │   ├── i18n.js / i18n-dict.js / i18n-pages.js ← Translation system
-│   └── auth.js         ← Auth helper
 ├── assets/             ← Images, logos, icons
 ├── supabase/
 │   ├── schema.sql      ← Full database schema (10 tables + RLS)
@@ -68,10 +66,9 @@ NABA/
 ├── docs/               ← Handover & usage documentation
 │   ├── HOW_TO_MANAGE_CONTENT.md
 │   ├── SUPABASE_SETUP_GUIDE.md
-│   └── HANDOVER_CHECKLIST.md
+│   ├── HANDOVER_CHECKLIST.md
+│   └── TROUBLESHOOTING_GUIDE.md
 ├── ADMIN_MANUAL.md     ← Full admin manual
-├── TROUBLESHOOTING.md  ← Technical troubleshooting
-├── SETUP.md            ← Supabase/Firebase setup
 └── DEPLOY.md           ← Deployment guide
 ```
 
@@ -80,6 +77,8 @@ NABA/
 ## Admin Portal
 
 The admin portal (`admin.html`) lets staff manage all site content without touching code:
+
+Access is invite-only and requires a staff role. Editors and owners can change content; moderators can read submissions; viewers can read published content only.
 
 | Tab | Function |
 |-----|----------|
@@ -104,9 +103,8 @@ The admin portal (`admin.html`) lets staff manage all site content without touch
 | [docs/SUPABASE_SETUP_GUIDE.md](docs/SUPABASE_SETUP_GUIDE.md) | Technical Supabase database configuration |
 | [docs/HANDOVER_CHECKLIST.md](docs/HANDOVER_CHECKLIST.md) | Pre-launch checklist and full reference sheet |
 | [ADMIN_MANUAL.md](ADMIN_MANUAL.md) | Comprehensive administrator manual |
-| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Technical troubleshooting guide |
+| [docs/TROUBLESHOOTING_GUIDE.md](docs/TROUBLESHOOTING_GUIDE.md) | Technical troubleshooting guide |
 | [DEPLOY.md](DEPLOY.md) | Deployment guide (GitHub Pages + Netlify) |
-| [SETUP.md](SETUP.md) | Supabase + Firebase setup reference |
 
 ---
 

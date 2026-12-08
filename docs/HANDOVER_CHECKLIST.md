@@ -22,7 +22,6 @@ Developer: Kaabu Technologies
 | System | Login | Notes |
 |--------|-------|-------|
 | **Admin portal (live)** | Supabase Auth email + password | Create users in Supabase Dashboard → Auth → Users |
-| **Admin portal (offline fallback)** | `admin@nabaorg.uk` / `naba1234` | Local browser only — changes don't go live |
 | **GitHub repo** | https://github.com/Blackmelentan/NABA | Team access via GitHub |
 | **Supabase project** | https://supabase.com/dashboard/project/qaxozohjsbezanbazrhz | Email login to Supabase |
 | **Netlify** | Via DEPLOY.md | Site deploy |
@@ -82,18 +81,16 @@ NABA/
 ├── legacy.html             ← Legacy of Sheku Bayoh
 ├── news.html               ← News & updates
 ├── safeguarding.html       ← Safeguarding policy
-├── signup.html             ← Membership sign-up
 ├── youth-hub.html          ← Youth opportunities
 ├── ...
 │
 ├── js/
 │   ├── layout.js           ← Header/footer injector (run first)
 │   ├── main.js             ← Nav, search, modals, FAQ
-│   ├── cms.js              ← CMS/backend abstraction (Supabase + localStorage fallback)
+│   ├── cms.js              ← Supabase CMS and form submission logic
 │   ├── public-render.js    ← Renders published content on public pages
 │   ├── admin.js            ← Admin portal UI and wiring
 │   ├── supabase-config.js  ← Supabase connection config
-│   ├── auth.js             ← Auth helper
 │   ├── i18n.js             ← Translation system
 │   ├── i18n-dict.js        ← Translation strings (en/fr/es/ar/pt)
 │   └── i18n-pages.js       ← Page-level translation mappings
@@ -106,8 +103,9 @@ NABA/
 ├── supabase/
 │   ├── schema.sql          ← Full database schema (all 10 tables + RLS)
 │   └── migrations/
-│       ├── 20261129150000_secure_cms_rls.sql   ← Security migration
-│       └── 20261130000000_site_settings_ticker.sql ← Top Ribbon table
+│       ├── 20261129150000_secure_cms_rls.sql   ← Base security migration
+│       ├── 20261130000000_site_settings_ticker.sql ← Top Ribbon table
+│       └── 20261208110000_staff_role_permissions.sql ← Role access and form schema
 │
 ├── docs/                   ← Handover documentation
 │   ├── HOW_TO_MANAGE_CONTENT.md   ← Content admin guide
@@ -115,8 +113,8 @@ NABA/
 │   └── HANDOVER_CHECKLIST.md      ← This file
 │
 ├── ADMIN_MANUAL.md         ← Full administrator manual
-├── SETUP.md                ← Firebase + Supabase setup reference
-├── TROUBLESHOOTING.md      ← Technical troubleshooting guide
+├── docs/SUPABASE_SETUP_GUIDE.md ← Supabase setup reference
+├── docs/TROUBLESHOOTING_GUIDE.md ← Technical troubleshooting guide
 ├── DEPLOY.md               ← Deployment guide (GitHub Pages + Netlify)
 └── README.md               ← Project overview
 ```

@@ -1,6 +1,6 @@
 /* =====================================================================
    NABA — main.js  v18
-   Core site JavaScript: animations, nav, search, lang switcher, assistant,
+   Core site JavaScript: animations, nav, search, lang switcher,
    expandable sections, forms, countdown, read-more, and more.
    ===================================================================== */
 (function () {
@@ -70,8 +70,6 @@
     var map = {
       searchBtn: 'search',
       langBtn: 'globe',
-      accountBtn: 'user',
-      assistantLauncher: 'chat',
       a11yContrast: 'contrast',
       backTop: 'arrowUp',
       backToTop: 'arrowUp'
@@ -306,7 +304,6 @@
     { title: 'Cuisine', url: 'cuisine.html', desc: 'African and Caribbean food culture and recipes.' },
     { title: 'Contact Us', url: 'contact.html', desc: 'Get in touch with the NABA team.' },
     { title: 'Legacy of Sheku Bayoh', url: 'legacy.html', desc: 'Honouring the legacy and fighting for justice.' },
-    { title: 'Sign Up', url: 'signup.html', desc: 'Join NABA as a member.' },
     { title: 'Privacy Policy', url: 'privacy.html', desc: 'Our privacy and data protection policy.' },
     { title: 'Accessibility Statement', url: 'accessibility.html', desc: 'Our commitment to digital accessibility.' },
     { title: 'Safeguarding Policy', url: 'safeguarding.html', desc: 'How we protect vulnerable community members.' }
@@ -372,127 +369,6 @@
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && searchOverlay && !searchOverlay.hidden) closeSearch();
   });
-
-  /* ================================================================
-     CHAT ASSISTANT
-     ============================================================== */
-  var launcher       = document.getElementById('assistantLauncher');
-  var panel          = document.getElementById('assistantPanel');
-  var assistantClose = document.getElementById('assistantClose');
-  var messages       = document.getElementById('assistantMessages') || document.getElementById('assistantBody');
-  var quick          = document.getElementById('assistantQuick');
-  var assistantForm  = document.getElementById('assistantForm');
-  var assistantInput = document.getElementById('assistantInput');
-
-  var FAQ = [
-    { q: 'How do I join NABA?', a: 'You can join NABA by visiting our <a href="signup.html">Sign Up page</a> and completing the membership form. Membership is free and open to all who support our mission.', link: 'signup.html' },
-    { q: 'Where are your offices?', a: 'We have offices in <strong>Glasgow</strong> (Parkhead Schoolhouse, 135 Westmuir St, G31 5EX) and <strong>Edinburgh</strong> (Gyleview House, 3 Redheughs Rigg, EH12 9DQ).', link: 'contact.html' },
-    { q: 'How do I volunteer?', a: 'We\'d love your help! Visit our <a href="volunteer.html">Volunteering page</a> to see current opportunities and submit an application.', link: 'volunteer.html' },
-    { q: 'What is the Youth Hub?', a: 'The Youth Hub offers mentorship, skills workshops, and support for young African and Black people across Scotland. Visit the <a href="youth-hub.html">Youth Hub page</a> for more.', link: 'youth-hub.html' },
-    { q: 'How do I contact NABA?', a: 'You can reach us at <a href="mailto:admin@nabaorg.uk">admin@nabaorg.uk</a> or call <a href="tel:07990753498">07990 753 498</a>. Or use our <a href="contact.html">contact form</a>.', link: 'contact.html' },
-    { q: 'What is the Edinburgh to Lagos road trip?', a: 'The Edinburgh → Lagos Road Trip is a landmark community journey departing 6 November 2027, connecting our Scottish community with West African partner communities. Follow us on social media for updates.', link: 'events.html' },
-    { q: 'How do I list my business in the directory?', a: 'Visit our <a href="directory.html">Community Directory</a> and use the "Add Your Business" form. It\'s free for African and Black-owned businesses in Scotland.', link: 'directory.html' },
-    { q: 'What events are coming up?', a: 'See all upcoming events on our <a href="events.html">Events page</a>. We host town halls, cultural weeks, and community activities across Scotland.', link: 'events.html' }
-  ];
-
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-
-  function addMsg(html, who) {
-    if (!messages) return;
-    var d = document.createElement('div');
-    d.className = 'asst-msg asst-msg--' + who;
-    d.innerHTML = html;
-    messages.appendChild(d);
-    messages.scrollTop = messages.scrollHeight;
-  }
-
-  function findAnswer(text) {
-    var lower = text.toLowerCase();
-    var best = null, bestScore = 0;
-    FAQ.forEach(function (item) {
-      var qWords = item.q.toLowerCase().split(/\s+/);
-      var score = qWords.filter(function (w) { return lower.includes(w) && w.length > 3; }).length;
-      if (score > bestScore) { bestScore = score; best = item; }
-    });
-    return bestScore >= 1 ? best : null;
-  }
-
-  function addBotAnswer(item) {
-    addMsg(item.a, 'bot');
-    if (item.link) {
-      addMsg('<a href="' + item.link + '" class="asst-link">Go to page &rarr;</a>', 'bot');
-    }
-  }
-
-  function renderQuickReplies() {
-    if (!quick) return;
-    quick.innerHTML = '';
-    FAQ.slice(0, 4).forEach(function (item) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'asst-quick-btn';
-      b.textContent = item.q;
-      b.addEventListener('click', function () {
-        addMsg(esc(item.q), 'user');
-        addBotAnswer(item);
-        quick.innerHTML = '';
-      });
-      quick.appendChild(b);
-    });
-  }
-
-  var assistantStarted = false;
-
-  function openAssistant() {
-    if (!panel) return;
-    panel.hidden = false;
-    panel.removeAttribute('hidden');
-    panel.classList.add('open');
-    if (!assistantStarted) {
-      assistantStarted = true;
-      addMsg('Hi! I\'m the NABA assistant. I can answer common questions about NABA, our services, events, and how to get involved. What would you like to know?', 'bot');
-      renderQuickReplies();
-    }
-    if (assistantInput) assistantInput.focus();
-  }
-
-  function closeAssistant() {
-    if (!panel) return;
-    panel.hidden = true;
-    panel.setAttribute('hidden', '');
-    panel.classList.remove('open');
-    if (launcher) launcher.focus();
-  }
-
-  /* Force assistant panel to start explicitly closed */
-  if (panel) {
-    panel.hidden = true;
-    panel.setAttribute('hidden', '');
-    panel.classList.remove('open');
-  }
-
-  if (launcher) launcher.addEventListener('click', openAssistant);
-  if (assistantClose) assistantClose.addEventListener('click', closeAssistant);
-  if (assistantForm) {
-    assistantForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var text = assistantInput ? assistantInput.value.trim() : '';
-      if (!text) return;
-      addMsg(esc(text), 'user');
-      if (assistantInput) assistantInput.value = '';
-      if (quick) quick.innerHTML = '';
-      var answer = findAnswer(text);
-      if (answer) {
-        addBotAnswer(answer);
-      } else {
-        addMsg('I don\'t have a specific answer for that yet. Try the <a href="contact.html">Contact page</a> or call us on <a href="tel:07990753498">07990 753 498</a>.', 'bot');
-      }
-    });
-  }
 
   /* ================================================================
      RIPPLE BUTTONS
@@ -573,10 +449,32 @@
   /* ================================================================
      GENERIC FORM SUBMIT → SUCCESS + TOAST + BACKEND
      ============================================================== */
-  document.querySelectorAll('form[data-form]').forEach(function (form) {
-    form.addEventListener('submit', async function (e) {
+  function addNewsletterConsent(form) {
+    if (form.dataset.collection === 'newsletterSignups' && !form.querySelector('[name="consent"]')) {
+      var consentLabel = document.createElement('label');
+      consentLabel.className = 'newsletter-consent';
+      var consentInput = document.createElement('input');
+      consentInput.type = 'checkbox';
+      consentInput.name = 'consent';
+      consentInput.required = true;
+      consentLabel.appendChild(consentInput);
+      var consentText = document.createElement('span');
+      consentText.setAttribute('data-i18n', 'footer.newsletter.consent');
+      consentText.textContent = window.NABA_I18N
+        ? window.NABA_I18N.t('footer.newsletter.consent')
+        : 'I agree to receive email updates from NABA. I can ask NABA to remove my address at any time.';
+      consentLabel.appendChild(consentText);
+      var submit = form.querySelector('[type="submit"]');
+      if (submit) form.insertBefore(consentLabel, submit);
+      else form.appendChild(consentLabel);
+    }
+  }
+  document.querySelectorAll('form[data-form]').forEach(addNewsletterConsent);
+  document.addEventListener('submit', async function (e) {
+      var form = e.target;
+      if (!form.matches || !form.matches('form[data-form]')) return;
       e.preventDefault();
-      var msg = form.querySelector('.success-msg');
+      var msg = form.querySelector('.success-msg') || form.parentElement.querySelector('.success-msg');
       var collection = form.dataset.collection;
       if (!collection) return;
       if (!window.nabaCMS) {
@@ -589,12 +487,20 @@
       try {
         var data = {};
         new FormData(form).forEach(function (v, k) {
-          if (typeof v === 'string') data[k] = v;
+          if (typeof v !== 'string') return;
+          var field = form.elements.namedItem(k);
+          if (field && field.type === 'checkbox') data[k] = field.checked;
+          else if (field && field.type === 'number') data[k] = v === '' ? null : Number(v);
+          else data[k] = v.trim();
+        });
+        Array.prototype.forEach.call(form.querySelectorAll('input[type="checkbox"][name]'), function (field) {
+          data[field.name] = field.checked;
         });
         var result = await window.nabaCMS.submitPublic(collection, data);
         if (!result.ok) throw new Error(result.message || 'The form could not be submitted.');
         if (msg) {
           msg.textContent = 'Submitted — thank you!';
+          msg.classList.remove('error');
           msg.classList.add('show');
         }
         var t = window.NABA_I18N ? window.NABA_I18N.t('contact.success') : 'Submitted — thank you!';
@@ -603,14 +509,14 @@
       } catch (error) {
         console.error('[NABA] Form submission failed:', error);
         if (msg) {
-          msg.textContent = 'Your submission could not be sent. Please try again.';
+          msg.textContent = error.message || 'Your submission could not be sent. Please try again.';
+          msg.classList.add('error');
           msg.classList.add('show');
         }
-        toast('Your submission could not be sent. Please try again.');
+        toast(error.message || 'Your submission could not be sent. Please try again.');
       } finally {
         if (submitButton) submitButton.disabled = false;
       }
-    });
   });
 
   /* ================================================================

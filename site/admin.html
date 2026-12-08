@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 
-<body>
+<body class="admin-page">
   <script>
     document.documentElement.classList.add('js');
     window.addEventListener('error', function () {
@@ -102,7 +102,7 @@
         <div class="nav__actions">
           <button class="icon-btn" id="searchBtn" aria-label="Search the site" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="5.5"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button>
           <button class="icon-btn" id="langBtn" aria-label="Change language" type="button" data-lang="en"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3c-2.8 3 -4.3 6 -4.3 9s1.5 6 4.3 9c2.8-3 4.3-6 4.3-9s-1.5-6-4.3-9z"/></svg></button>
-          <a class="icon-btn" href="login.html" id="accountBtn" aria-label="My account"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></a>
+
           <button class="nav__toggle" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links" type="button"><span></span></button>
         </div>
       </nav>
@@ -116,16 +116,14 @@
   <template id="tpl-setup">
     <div class="admin-setup">
       <p class="eyebrow">Staff Admin</p>
-      <h1 class="display" style="font-size:1.4rem;">Staff area ready for connection</h1>
-      <p>This dashboard is ready for the NABA team to manage events, news, gallery items, and enquiries once the live
-        backend is connected.</p>
+      <h1 class="display" style="font-size:1.4rem;">Staff area unavailable</h1>
+      <p>The admin dashboard needs the live Supabase service before staff can sign in or make changes. No local or demo login is enabled.</p>
       <ol>
-        <li>Set up the live site credentials in the backend config file.</li>
-        <li>Add the NABA staff email and password for the live workspace.</li>
-        <li>Reload this page and sign in with your staff account.</li>
-        <li>Use the dashboard tabs to publish updates without editing the website code.</li>
+        <li>Configure the Supabase project URL and publishable key in <code>js/supabase-config.js</code>.</li>
+        <li>Apply the Supabase schema and role migration, invite staff accounts, turn off public sign-ups, and assign each account a staff role.</li>
+        <li>Reload this page and sign in with an invited account.</li>
       </ol>
-      <p class="muted">This area is for staff use only and does not appear on the public website.</p>
+      <p class="muted">Changes are saved only after a successful response from Supabase.</p>
     </div>
   </template>
 
@@ -137,7 +135,7 @@
       </div>
       <p class="eyebrow">Staff Admin</p>
       <h1>Sign in</h1>
-      <p class="muted" style="font-size:.85rem;margin-bottom:18px;">Use your NABA staff email and password, or request a one-click magic link.</p>
+      <p class="muted" style="font-size:.85rem;margin-bottom:18px;">Use the password for your invited staff account, or request a sign-in link.</p>
       <form id="loginForm">
         <div class="field"><label for="loginEmail">Email</label><input type="email" id="loginEmail" required autocomplete="username" placeholder="admin@nabaorg.uk">
         </div>
@@ -212,6 +210,8 @@
                 placeholder="Full event details..."></textarea></div>
             <div class="field"><label>Ticket / RSVP Link (optional)</label><input name="link" placeholder="https://...">
             </div>
+            <div class="field"><label>Cover image (optional)</label><input type="file" name="image" accept="image/*"></div>
+            <div class="field"><label>Cover image alt text</label><input name="image_alt" maxlength="250" placeholder="Describe the event image"></div>
             <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Publish event</button>
             <div class="admin-msg" data-msg></div>
@@ -234,6 +234,7 @@
             <div class="field"><label>Full Article Body</label><textarea name="body"
                 placeholder="Full news content..."></textarea></div>
             <div class="field"><label>Photo</label><input type="file" name="image" accept="image/*"></div>
+            <div class="field"><label>Photo alt text</label><input name="image_alt" maxlength="250" placeholder="Describe the photo"></div>
             <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Publish post</button>
             <div class="admin-msg" data-msg></div>
@@ -253,6 +254,7 @@
             <div class="field"><label>Category / Event</label><input name="category"
                 placeholder="e.g. Events, Culture, Workshops"></div>
             <div class="field"><label>Photo</label><input type="file" name="image" accept="image/*" required></div>
+            <div class="field"><label>Photo alt text</label><input name="image_alt" maxlength="250" placeholder="Describe the photo"></div>
             <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Add to gallery</button>
             <div class="admin-msg" data-msg></div>
@@ -292,6 +294,7 @@
             <div class="field"><label>Description</label><textarea name="description"
                 placeholder="About the business or service..."></textarea></div>
             <div class="field"><label>Logo / Photo</label><input type="file" name="image" accept="image/*"></div>
+            <div class="field"><label>Logo / photo alt text</label><input name="image_alt" maxlength="250" placeholder="Describe the logo or photo"></div>
             <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Add to directory</button>
             <div class="admin-msg" data-msg></div>
@@ -392,10 +395,6 @@
   </template>
 
   <script src="js/supabase-config.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/layout.js"></script>
-  <script src="js/main.js"></script>
-  <script type="module" src="js/cms.js"></script>
   <script type="module" src="js/admin.js"></script>
 
 </body>
