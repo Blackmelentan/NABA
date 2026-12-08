@@ -84,6 +84,39 @@ async function getStaffRole(user) {
   return data ? data.role : null;
 }
 
+async function listStaffRoles() {
+  var sb = await loadSupabase();
+  if (!sb) throw new Error('Supabase is not connected.');
+  var { data, error } = await sb
+    .from('staff_roles')
+    .select('user_id, role, created_at')
+    .order('created_at', { ascending: true });
+  if (error) throw new Error('Could not load assigned staff: ' + error.message);
+  return data || [];
+}
+
+async function assignStaffRole(userId, role) {
+  var sb = await loadSupabase();
+  var allowedRoles = ['owner', 'editor', 'moderator', 'viewer'];
+  var cleanId = String(userId || '').trim();
+  if (!sb) return { ok: false, message: 'Supabase is not connected.' };
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(cleanId)) {
+    return { ok: false, message: 'Enter the UUID of an existing Supabase Auth user.' };
+  }
+  if (allowedRoles.indexOf(role) === -1) return { ok: false, message: 'Choose a valid staff role.' };
+  var { error } = await sb.from('staff_roles').upsert({ user_id: cleanId, role: role }, { onConflict: 'user_id' });
+  if (error) return { ok: false, message: 'Staff role was not saved: ' + error.message };
+  return { ok: true };
+}
+
+async function removeStaffRole(userId) {
+  var sb = await loadSupabase();
+  if (!sb) return { ok: false, message: 'Supabase is not connected.' };
+  var { error } = await sb.from('staff_roles').delete().eq('user_id', userId);
+  if (error) return { ok: false, message: 'Staff role was not removed: ' + error.message };
+  return { ok: true };
+}
+
 async function sendMagicLink(email, redirectFile) {
   var sb = await loadSupabase();
   if (!sb) {
@@ -187,14 +220,20 @@ async function listItems(collectionName, cb) {
  * Upload image to Supabase Storage.
  * @returns {string|null} public URL
  */
-async function uploadImage(file, folder) {
+async function uploadMedia(file, folder) {
   var sb = await loadSupabase();
   if (!sb || !file) return null;
 
   var ext = file.name.split('.').pop().replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
-  if (!file.type || file.type.indexOf('image/') !== 0 || !ext) {
-    throw new Error('Choose a valid image file to upload.');
+  var imageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+  var videoTypes = ['video/mp4', 'video/webm', 'video/ogg'];
+  var isImage = imageTypes.indexOf(file.type) !== -1;
+  var isVideo = videoTypes.indexOf(file.type) !== -1;
+  if ((!isImage && !isVideo) || !ext) {
+    throw new Error('Choose a JPEG, PNG, WebP or GIF image, or an MP4, WebM or Ogg video.');
   }
+  if (isVideo && folder !== 'events') throw new Error('Video uploads are currently supported for events only.');
+  if (file.size > (isVideo ? 50 : 10) * 1024 * 1024) throw new Error(isVideo ? 'Videos must be 50 MB or smaller.' : 'Images must be 10 MB or smaller.');
   var path = folder + '/' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
   var bucket = window.NABA_SUPABASE_STORAGE_BUCKET || 'naba-site';
 
@@ -209,6 +248,11 @@ async function uploadImage(file, folder) {
   return data.publicUrl;
 }
 
+async function uploadImage(file, folder) {
+  if (file && file.type.indexOf('image/') !== 0) throw new Error('Choose an image file to upload.');
+  return uploadMedia(file, folder);
+}
+
 /**
  * Add item to a collection.
  */
@@ -217,12 +261,22 @@ async function addItem(collectionName, data, imageFile) {
   if (!sb) return { ok: false, message: 'Supabase is not connected. Nothing was saved.' };
 
   try {
-    var imageUrl = imageFile ? await uploadImage(imageFile, collectionName) : (data.image_url || null);
     var payload = Object.assign({}, data, {
-      image_url: imageUrl,
+      image_url: data.image_url || null,
       created_at: new Date().toISOString(),
       status: data.status || 'published'
     });
+    if (collectionName === 'events') payload.video_url = data.video_url || null;
+    if (imageFile) {
+      var mediaUrl = await uploadMedia(imageFile, collectionName);
+      if (imageFile.type.indexOf('video/') === 0) {
+        payload.video_url = mediaUrl;
+        payload.image_url = null;
+      } else {
+        payload.image_url = mediaUrl;
+        if (collectionName === 'events') payload.video_url = null;
+      }
+    }
 
     var { error } = await sb.from(tableName(collectionName)).insert([payload]);
     if (error) return { ok: false, message: error.message };
@@ -241,7 +295,16 @@ async function updateItem(collectionName, id, data, imageFile) {
 
   try {
     var patch = Object.assign({}, data);
-    if (imageFile) patch.image_url = await uploadImage(imageFile, collectionName);
+    if (imageFile) {
+      var mediaUrl = await uploadMedia(imageFile, collectionName);
+      if (imageFile.type.indexOf('video/') === 0) {
+        patch.video_url = mediaUrl;
+        patch.image_url = null;
+      } else {
+        patch.image_url = mediaUrl;
+        if (collectionName === 'events') patch.video_url = null;
+      }
+    }
     var { error } = await sb.from(tableName(collectionName)).update(patch).eq('id', id);
     if (error) return { ok: false, message: error.message };
     return { ok: true };
@@ -520,6 +583,9 @@ window.nabaCMS = {
   logout:               logout,
   onAuthChange:         onAuthChange,
   getStaffRole:         getStaffRole,
+  listStaffRoles:       listStaffRoles,
+  assignStaffRole:      assignStaffRole,
+  removeStaffRole:      removeStaffRole,
   listItems:            listItems,
   addItem:              addItem,
   updateItem:           updateItem,
@@ -527,6 +593,7 @@ window.nabaCMS = {
   submitPublic:         submitPublic,
   fetchPublic:          fetchPublic,
   uploadImage:          uploadImage,
+  uploadMedia:          uploadMedia,
   getSiteSetting:       getSiteSetting,
   setSiteSetting:       setSiteSetting,
   syncSiteDataToSupabase: syncSiteDataToSupabase

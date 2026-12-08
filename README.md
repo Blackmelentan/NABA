@@ -82,7 +82,8 @@ Access is invite-only and requires a staff role. Editors and owners can change c
 
 | Tab | Function |
 |-----|----------|
-| 📅 Events | Add, edit, delete events (shown on events.html) |
+| Overview | Live published/draft totals, open inbox count, subscriber count, and shortcuts |
+| 📅 Events | Add, edit, delete events and upload event images or MP4/WebM/Ogg video |
 | 📰 News | Publish news articles with photos |
 | 🖼 Gallery | Upload photos (stored in Supabase Storage) |
 | 🎓 Youth Hub | Manage opportunities for young people |
@@ -92,6 +93,7 @@ Access is invite-only and requires a staff role. Editors and owners can change c
 | 🤝 Partners | View partnership enquiries |
 | ✉️ Messages | View contact form submissions |
 | 📧 Newsletter | View subscribers, export CSV |
+| Staff access | Owners assign roles to existing Supabase Auth user IDs; no public sign-up or account creation |
 
 ---
 

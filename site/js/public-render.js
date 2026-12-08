@@ -44,16 +44,28 @@ async function renderEvents(cms){
   document.querySelectorAll('[data-dynamic-event]').forEach(function(n){ n.remove(); });
   items.forEach(function(ev){
     var key = normText(ev.title);
+    if (isGrid && key) {
+      Array.prototype.forEach.call(listEl.querySelectorAll('.event-card:not([data-dynamic-event])'), function(card){
+        var title = card.querySelector('h3');
+        if (title && normText(title.textContent) === key) {
+          card.remove();
+          delete seen[key];
+        }
+      });
+    }
     if (!key || seen[key]) return;
     seen[key] = true;
     var el = document.createElement(isGrid ? 'article' : 'div');
     if (isGrid) {
       var img = ev.image_url || ev.imageUrl || 'assets/culturalweek.jpg';
       var desc = ev.description || 'Details available from NABA.';
+      var media = ev.video_url
+        ? '<video src="'+escapeAttr(ev.video_url)+'" controls preload="metadata" aria-label="'+escapeAttr(ev.title||'Event video')+'"></video>'
+        : '<img src="'+escapeAttr(img)+'" alt="'+escapeAttr(ev.image_alt||ev.title||'')+'" loading="lazy">';
       el.className = 'event-card';
       el.setAttribute('data-dynamic-event','1');
       el.innerHTML =
-        '<div class="event-card__media"><img src="'+escapeAttr(img)+'" alt="'+escapeAttr(ev.image_alt||ev.title||'')+'" loading="lazy"></div>' +
+        '<div class="event-card__media">'+media+'</div>' +
         '<div class="event-card__body">' +
           '<div class="event-card__meta"><span>'+escapeHtml(ev.date||'')+'</span><span>'+escapeHtml(ev.location||'Scotland')+'</span></div>' +
           '<h3>'+escapeHtml(ev.title||'Untitled event')+'</h3>' +

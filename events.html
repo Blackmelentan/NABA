@@ -1060,8 +1060,11 @@
           var description = event.description || 'Details available from NABA.';
           var upcoming = isUpcoming(event);
           var badge = upcoming ? 'Upcoming' : 'Past Event';
+          var media = event.video_url
+            ? '<video src="' + escapeHtml(event.video_url) + '" controls preload="metadata" aria-label="' + escapeHtml(event.title) + '"></video>'
+            : '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(event.title) + '" loading="lazy" onerror="this.src=\'assets/culturalweek.jpg\'">';
           return '<article class="event-card" data-expand data-expand-title="' + escapeHtml(event.title) + '" data-expand-tag="' + escapeHtml(badge + ' · ' + location) + '" data-expand-desc="' + escapeHtml(description) + '" data-expand-img="' + escapeHtml(image) + '" data-expand-href="' + escapeHtml(source || 'volunteer.html') + '" data-expand-cta="' + (source ? 'View event page' : 'Register interest') + '">' +
-            '<div class="event-card__media"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(event.title) + '" loading="lazy" onerror="this.src=\'assets/culturalweek.jpg\'"></div>' +
+            '<div class="event-card__media">' + media + '</div>' +
             '<div class="event-card__body">' +
               '<div class="event-card__meta"><span>' + escapeHtml(displayDate(event)) + '</span><span>' + escapeHtml(location) + '</span><span class="status-pill' + (upcoming ? ' new' : '') + '">' + badge + '</span></div>' +
               '<h3>' + escapeHtml(event.title) + '</h3>' +
@@ -1073,6 +1076,52 @@
             '</div>' +
           '</article>';
         }).join('');
+      }
+
+      function addAdminManagedEvents(events, attempts) {
+        if (!window.nabaCMS) {
+          if (attempts < 50) window.setTimeout(function(){ addAdminManagedEvents(events, attempts + 1); }, 100);
+          return;
+        }
+        window.nabaCMS.fetchPublic('events').then(function(items){
+          if (!items.length) return;
+          var managed = items.map(function(item){
+            return {
+              title: item.title,
+              date: item.date,
+              startDate: item.date,
+              endDate: item.end_date,
+              location: item.location,
+              description: item.description,
+              image: item.image_url,
+              video_url: item.video_url,
+              wpLink: item.link
+            };
+          });
+          var managedByTitle = {};
+          managed.forEach(function(event){ managedByTitle[String(event.title || '').trim().toLowerCase()] = event; });
+          var merged = events.map(function(event){
+            var key = String(event.title || '').trim().toLowerCase();
+            if (!managedByTitle[key]) return event;
+            var current = managedByTitle[key];
+            delete managedByTitle[key];
+            return Object.assign({}, event, current);
+          });
+          Object.keys(managedByTitle).forEach(function(key){ merged.push(managedByTitle[key]); });
+          var upcomingList = merged.filter(isUpcoming).sort(function(a,b){ return effectiveDate(a) - effectiveDate(b); });
+          var pastList = merged.filter(function(event){ return !isUpcoming(event); }).sort(function(a,b){ return effectiveDate(b) - effectiveDate(a); });
+          allEvents = upcomingList.concat(pastList);
+          var tabsWrap = document.getElementById('eventsTabs');
+          if (tabsWrap) {
+            var allButton = tabsWrap.querySelector('[data-ev-tab="all"]');
+            var upcomingButton = tabsWrap.querySelector('[data-ev-tab="upcoming"]');
+            var pastButton = tabsWrap.querySelector('[data-ev-tab="past"]');
+            if (allButton) allButton.textContent = 'All Events (' + allEvents.length + ')';
+            if (upcomingButton) upcomingButton.textContent = 'Upcoming (' + upcomingList.length + ')';
+            if (pastButton) pastButton.textContent = 'Past Events (' + pastList.length + ')';
+          }
+          renderEvents();
+        }).catch(function(error){ console.error('[NABA] Admin-managed events could not be loaded:', error); });
       }
 
       fetch('assets/events.json')
@@ -1093,6 +1142,7 @@
             if (bPast) bPast.textContent = 'Past Events (' + pastList.length + ')';
           }
           renderEvents();
+          addAdminManagedEvents(events, 0);
         })
         .catch(function () {});
 

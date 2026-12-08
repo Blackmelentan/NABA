@@ -329,6 +329,7 @@
               '<li><a href="contact.html">Contact us</a></li>' +
               '<li><a href="tel:07990753498">07990 753 498</a></li>' +
               '<li><a href="mailto:admin@nabaorg.uk">admin@nabaorg.uk</a></li>' +
+              '<li><a href="admin.html" rel="nofollow">Staff Admin</a></li>' +
             '</ul>' +
           '</div>' +
         '</div>' + /* end footer-top */

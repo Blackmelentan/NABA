@@ -2,6 +2,7 @@ import "./cms.js";
 
 const root = document.getElementById('adminRoot');
 var activeStaffRole = null;
+var dashboardCollections = {};
 function canManageContent() {
   return activeStaffRole === 'owner' || activeStaffRole === 'editor';
 }
@@ -86,29 +87,62 @@ function setTabCount(name, count){
   if (el) el.textContent = '(' + count + ')';
 }
 
+function updateDashboardStats(name, items) {
+  dashboardCollections[name] = items;
+  var contentNames = ['events', 'news', 'gallery', 'members', 'youthHub'];
+  var submissionNames = ['volunteerApplications', 'partnerEnquiries', 'contactMessages'];
+  var published = 0;
+  var drafts = 0;
+  var openSubmissions = 0;
+  contentNames.forEach(function(collection){
+    (dashboardCollections[collection] || []).forEach(function(item){
+      if (item.status === 'published') published++;
+      else if (item.status === 'draft') drafts++;
+    });
+  });
+  submissionNames.forEach(function(collection){
+    (dashboardCollections[collection] || []).forEach(function(item){
+      if (item.status !== 'reviewed' && item.status !== 'approved') openSubmissions++;
+    });
+  });
+  var publishedEl = document.getElementById('statPublished');
+  var draftsEl = document.getElementById('statDrafts');
+  var openEl = document.getElementById('statOpenSubmissions');
+  var subscriberEl = document.getElementById('statSubscribers');
+  if (publishedEl) publishedEl.textContent = published;
+  if (draftsEl) draftsEl.textContent = drafts;
+  if (openEl) openEl.textContent = openSubmissions;
+  if (subscriberEl) subscriberEl.textContent = (dashboardCollections.newsletterSignups || []).length;
+  var updatedEl = document.getElementById('dashboardUpdatedAt');
+  if (updatedEl) updatedEl.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
 async function showDashboard(cms, user, role){
   activeStaffRole = role;
+  dashboardCollections = {};
   root.innerHTML = '';
   root.appendChild(document.getElementById('tpl-dashboard').content.cloneNode(true));
   document.getElementById('whoami').textContent = '— ' + (user.email || '') + ' · ' + role;
   document.getElementById('logoutBtn').addEventListener('click', function(){ cms.logout(); location.reload(); });
   var moderator = role === 'moderator';
   var canManage = canManageContent();
+  var ownerOnly = document.querySelectorAll('[data-owner-only]');
+  ownerOnly.forEach(function(element){ element.hidden = role !== 'owner'; });
   if (!canManage) {
     document.querySelectorAll('form[data-add], #topRibbonForm').forEach(function(form){ form.hidden = true; });
     document.querySelectorAll('#syncSiteDataBtn, #exportNewsletterBtn').forEach(function(button){ button.hidden = true; });
   }
   if (moderator || role === 'viewer') {
     var allowedPanels = moderator
-      ? ['volunteerApplications', 'partnerEnquiries', 'contactMessages', 'newsletterSignups']
-      : ['events', 'news', 'gallery', 'members', 'youthHub'];
+      ? ['overview', 'volunteerApplications', 'partnerEnquiries', 'contactMessages', 'newsletterSignups']
+      : ['overview', 'events', 'news', 'gallery', 'members', 'youthHub'];
     document.querySelectorAll('.admin-tab, .admin-panel').forEach(function(element){
       element.hidden = allowedPanels.indexOf(element.dataset.panel) === -1;
     });
     document.querySelectorAll('.admin-tab-group').forEach(function(group){
       group.hidden = !group.querySelector('.admin-tab:not([hidden])');
     });
-    var firstPanelName = moderator ? 'volunteerApplications' : 'events';
+    var firstPanelName = 'overview';
     var firstTab = document.querySelector('.admin-tab[data-panel="' + firstPanelName + '"]');
     var firstPanel = document.querySelector('.admin-panel[data-panel="' + firstPanelName + '"]');
     document.querySelectorAll('.admin-tab, .admin-panel').forEach(function(element){ element.classList.remove('active'); });
@@ -116,6 +150,18 @@ async function showDashboard(cms, user, role){
     if (firstPanel) firstPanel.classList.add('active');
   } else if (!canManage) {
     document.querySelectorAll('.admin-tab[data-panel="topRibbon"], .admin-panel[data-panel="topRibbon"]').forEach(function(element){ element.hidden = true; });
+  }
+  root.querySelectorAll('[data-open-panel]').forEach(function(button){
+    var targetTab = root.querySelector('.admin-tab[data-panel="' + button.dataset.openPanel + '"]');
+    button.hidden = !targetTab || targetTab.hidden;
+  });
+  if (role === 'moderator') {
+    var contentStats = root.querySelectorAll('#statPublished, #statDrafts');
+    contentStats.forEach(function(stat){ stat.closest('.admin-stat').hidden = true; });
+  }
+  if (role === 'viewer') {
+    var restrictedStats = root.querySelectorAll('#statOpenSubmissions, #statSubscribers');
+    restrictedStats.forEach(function(stat){ stat.closest('.admin-stat').hidden = true; });
   }
 
   /* Supabase connection status badge */
@@ -164,32 +210,54 @@ async function showDashboard(cms, user, role){
     btn.classList.add('active');
     var panel = btn.dataset.panel;
     document.querySelectorAll('.admin-panel').forEach(function(p){ p.classList.toggle('active', p.dataset.panel === panel); });
+    var search = document.getElementById('adminSearch');
+    if (search) search.value = '';
+    filterActiveAdminRows('');
+  });
+  var adminSearch = document.getElementById('adminSearch');
+  if (adminSearch) adminSearch.addEventListener('input', function(){ filterActiveAdminRows(adminSearch.value); });
+  root.querySelectorAll('[data-open-panel]').forEach(function(button){
+    button.addEventListener('click', function(){
+      var tab = root.querySelector('.admin-tab[data-panel="' + button.dataset.openPanel + '"]');
+      if (tab && !tab.hidden) tab.click();
+    });
   });
 
   if (!moderator) {
     wireCollection(cms, 'events', renderEventRow, buildEventForm, function(items){
+      updateDashboardStats('events', items);
       if (isLive && items.length === 0 && syncBanner) {
         syncBanner.style.display = 'block';
         syncBanner.innerHTML = 'Your live Supabase database currently has 0 events. Click <strong>Sync Site Data</strong> above to import all verified events, directory businesses, news, gallery photos, and Youth Hub resources.';
       }
     });
-    wireCollection(cms, 'news', renderNewsRow, buildNewsForm);
-    wireCollection(cms, 'gallery', renderGalleryRow, buildGalleryForm);
-    wireCollection(cms, 'members', renderMemberRow, buildMemberForm);
-    wireCollection(cms, 'youthHub', renderYouthHubRow, buildYouthHubForm);
+    wireCollection(cms, 'news', renderNewsRow, buildNewsForm, function(items){ updateDashboardStats('news', items); });
+    wireCollection(cms, 'gallery', renderGalleryRow, buildGalleryForm, function(items){ updateDashboardStats('gallery', items); });
+    wireCollection(cms, 'members', renderMemberRow, buildMemberForm, function(items){ updateDashboardStats('members', items); });
+    wireCollection(cms, 'youthHub', renderYouthHubRow, buildYouthHubForm, function(items){ updateDashboardStats('youthHub', items); });
   }
   if (role !== 'viewer') {
-    wireReadOnly(cms, 'volunteerApplications', renderVolunteerRow);
-    wireReadOnly(cms, 'partnerEnquiries', renderPartnerRow);
-    wireReadOnly(cms, 'contactMessages', renderContactRow);
-    wireNewsletter(cms);
+    wireReadOnly(cms, 'volunteerApplications', renderVolunteerRow, function(items){ updateDashboardStats('volunteerApplications', items); });
+    wireReadOnly(cms, 'partnerEnquiries', renderPartnerRow, function(items){ updateDashboardStats('partnerEnquiries', items); });
+    wireReadOnly(cms, 'contactMessages', renderContactRow, function(items){ updateDashboardStats('contactMessages', items); });
+    wireNewsletter(cms, function(items){ updateDashboardStats('newsletterSignups', items); });
   }
   if (canManage) wireTopRibbon(cms);
+  if (role === 'owner') wireStaffRoles(cms, user);
+}
+
+function filterActiveAdminRows(query) {
+  var activePanel = root.querySelector('.admin-panel.active');
+  if (!activePanel) return;
+  var term = String(query || '').trim().toLowerCase();
+  activePanel.querySelectorAll('.admin-row').forEach(function(row){
+    row.hidden = !!term && row.textContent.toLowerCase().indexOf(term) === -1;
+  });
 }
 
 /* ---------------- Add-form builders (data collected from the form) ---------------- */
 function buildEventForm(fd){
-  var image = fd.get('image');
+  var media = fd.get('media');
   return {
     data: {
       title: fd.get('title'),
@@ -202,7 +270,7 @@ function buildEventForm(fd){
       image_alt: fd.get('image_alt'),
       status: fd.get('status')
     },
-    file: image && image.size ? image : null
+    file: media && media.size ? media : null
   };
 }
 function buildNewsForm(fd){
@@ -262,28 +330,31 @@ function buildYouthHubForm(fd){
 
 /* ---------------- Row renderers (editable collections) ---------------- */
 function renderEventRow(item){
-  return '<div class="body"><h4>'+esc(item.title)+'</h4><p>'+esc(item.description||'')+'</p>' +
+  var media = item.video_url
+    ? '<video src="'+esc(item.video_url)+'" controls preload="metadata" aria-label="'+esc(item.title||'Event video')+'"></video>'
+    : (item.image_url ? '<img src="'+esc(item.image_url)+'" alt="'+esc(item.image_alt||item.title||'')+'">' : '');
+  return media + '<div class="body"><h4>'+esc(item.title)+' <span class="status-pill '+esc(item.status)+'">'+esc(item.status||'published')+'</span></h4><p>'+esc(item.description||'')+'</p>' +
     '<div class="meta">'+esc(item.date||'')+(item.location?' · '+esc(item.location):'')+(item.category?' · <span class="status-pill">'+esc(item.category)+'</span>':'')+'</div></div>';
 }
 function renderNewsRow(item){
   var img = item.image_url || item.imageUrl;
   return (img ? '<img src="'+esc(img)+'" alt="'+esc(item.image_alt||item.title||'')+'">' : '') +
-    '<div class="body"><h4>'+esc(item.title)+'</h4><p>'+esc(item.excerpt || item.body || '')+'</p><div class="meta">'+(item.tag ? '<span class="status-pill">'+esc(item.tag)+'</span>' : '')+'</div></div>';
+    '<div class="body"><h4>'+esc(item.title)+' <span class="status-pill '+esc(item.status)+'">'+esc(item.status||'published')+'</span></h4><p>'+esc(item.excerpt || item.body || '')+'</p><div class="meta">'+(item.tag ? '<span class="status-pill">'+esc(item.tag)+'</span>' : '')+'</div></div>';
 }
 function renderGalleryRow(item){
   var img = item.image_url || item.imageUrl;
   return (img ? '<img src="'+esc(img)+'" alt="'+esc(item.image_alt||item.caption||'')+'">' : '') +
-    '<div class="body"><h4>'+esc(item.caption||'Untitled')+'</h4>'+(item.category?'<div class="meta"><span class="status-pill">'+esc(item.category)+'</span></div>':'')+'</div>';
+    '<div class="body"><h4>'+esc(item.caption||'Untitled')+' <span class="status-pill '+esc(item.status)+'">'+esc(item.status||'published')+'</span></h4>'+(item.category?'<div class="meta"><span class="status-pill">'+esc(item.category)+'</span></div>':'')+'</div>';
 }
 function renderMemberRow(item){
   var img = item.image_url || item.imageUrl;
   return (img ? '<img src="'+esc(img)+'" alt="'+esc(item.image_alt||item.name||'')+'">' : '') +
-    '<div class="body"><h4>'+esc(item.name)+' <span class="status-pill">'+esc(item.category||'Business')+'</span></h4>' +
+    '<div class="body"><h4>'+esc(item.name)+' <span class="status-pill">'+esc(item.category||'Business')+'</span> <span class="status-pill '+esc(item.status)+'">'+esc(item.status||'published')+'</span></h4>' +
     '<p>'+esc(item.description||'')+'</p>' +
     '<div class="meta">'+(item.location ? esc(item.location)+' · ' : '')+(item.email ? esc(item.email)+' · ' : '')+(item.phone ? esc(item.phone) : '')+'</div></div>';
 }
 function renderYouthHubRow(item){
-  return '<div class="body"><h4>'+esc(item.title)+' <span class="status-pill">'+esc(item.category||'Opportunity')+'</span></h4>' +
+  return '<div class="body"><h4>'+esc(item.title)+' <span class="status-pill">'+esc(item.category||'Opportunity')+'</span> <span class="status-pill '+esc(item.status)+'">'+esc(item.status||'published')+'</span></h4>' +
     '<p>'+esc(item.description||'')+'</p>' +
     '<div class="meta">'+(item.eligibility ? 'For: '+esc(item.eligibility)+' · ' : '')+(item.deadline ? 'Deadline: '+esc(item.deadline) : '')+'</div></div>';
 }
@@ -329,8 +400,37 @@ function wireCollection(cms, name, rowFn, formFn, onData){
   var titleEl = form && form.querySelector('h3');
   var defaultSubmitText = submitBtn ? submitBtn.textContent : '';
   var defaultTitle = titleEl ? titleEl.textContent : '';
-  var imageInput = form && form.querySelector('input[type="file"]');
-  var imageRequired = imageInput ? imageInput.required : false;
+  var mediaInput = form && form.querySelector('input[type="file"]');
+  var mediaRequired = mediaInput ? mediaInput.required : false;
+  var mediaPreview = form && form.querySelector('[data-media-preview]');
+  var previewObjectUrl = null;
+  function showMediaPreview(url, isVideo, alt) {
+    if (!mediaPreview) return;
+    mediaPreview.replaceChildren();
+    if (previewObjectUrl) {
+      URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl = null;
+    }
+    if (!url) return;
+    var element = document.createElement(isVideo ? 'video' : 'img');
+    element.src = url;
+    if (isVideo) {
+      element.controls = true;
+      element.preload = 'metadata';
+    } else {
+      element.alt = alt || '';
+    }
+    mediaPreview.appendChild(element);
+  }
+  if (mediaInput && mediaPreview) {
+    mediaInput.addEventListener('change', function(){
+      var file = mediaInput.files && mediaInput.files[0];
+      if (!file) return;
+      var objectUrl = URL.createObjectURL(file);
+      showMediaPreview(objectUrl, file.type.indexOf('video/') === 0, file.name);
+      previewObjectUrl = objectUrl;
+    });
+  }
   var cancelBtn = null;
   if (form && canManageContent()) {
     cancelBtn = document.createElement('button');
@@ -366,7 +466,12 @@ function wireCollection(cms, name, rowFn, formFn, onData){
             field.value = field.type === 'date' ? String(value).slice(0, 10) : value;
           }
         });
-        if (imageInput) imageInput.required = false;
+        if (mediaInput) mediaInput.required = false;
+        if (mediaPreview) {
+          if (item.video_url) showMediaPreview(item.video_url, true);
+          else if (item.image_url || item.imageUrl) showMediaPreview(item.image_url || item.imageUrl, false, item.image_alt || item.title);
+          else showMediaPreview('');
+        }
         if (submitBtn) submitBtn.textContent = 'Save changes';
         if (titleEl) titleEl.textContent = 'Edit item';
         cancelBtn.hidden = false;
@@ -380,13 +485,15 @@ function wireCollection(cms, name, rowFn, formFn, onData){
       });
       listEl.appendChild(row);
     });
+    filterActiveAdminRows(document.getElementById('adminSearch').value);
   });
 
   if (form && canManageContent()){
     cancelBtn.addEventListener('click', function(){
       editingId = null;
       form.reset();
-      if (imageInput) imageInput.required = imageRequired;
+      if (mediaInput) mediaInput.required = mediaRequired;
+      showMediaPreview('');
       if (submitBtn) submitBtn.textContent = defaultSubmitText;
       if (titleEl) titleEl.textContent = defaultTitle;
       cancelBtn.hidden = true;
@@ -405,8 +512,14 @@ function wireCollection(cms, name, rowFn, formFn, onData){
       try {
         var fd = new FormData(form);
         var built = formFn(fd);
-        if (built.file && !String(built.data.image_alt || '').trim()) {
+        if (built.file && built.file.type.indexOf('image/') === 0 && !String(built.data.image_alt || '').trim()) {
           throw new Error('Add alt text for the selected image.');
+        }
+        if (built.file && built.file.type.indexOf('video/') === 0 && built.file.size > 50 * 1024 * 1024) {
+          throw new Error('Videos must be 50 MB or smaller.');
+        }
+        if (built.file && built.file.type.indexOf('image/') === 0 && built.file.size > 10 * 1024 * 1024) {
+          throw new Error('Images must be 10 MB or smaller.');
         }
         var res = editingId
           ? await cms.updateItem(name, editingId, built.data, built.file)
@@ -418,7 +531,8 @@ function wireCollection(cms, name, rowFn, formFn, onData){
         }
         editingId = null;
         form.reset();
-        if (imageInput) imageInput.required = imageRequired;
+        if (mediaInput) mediaInput.required = mediaRequired;
+        showMediaPreview('');
         if (submitBtn) submitBtn.textContent = defaultSubmitText;
         if (titleEl) titleEl.textContent = defaultTitle;
         cancelBtn.hidden = true;
@@ -435,7 +549,7 @@ function wireCollection(cms, name, rowFn, formFn, onData){
   }
 }
 
-function wireReadOnly(cms, name, rowFn){
+function wireReadOnly(cms, name, rowFn, onData){
   var listEl = document.querySelector('.admin-list[data-list="'+name+'"]');
   if (!listEl) return;
   cms.listItems(name, function(items, error){
@@ -444,6 +558,7 @@ function wireReadOnly(cms, name, rowFn){
       return;
     }
     setTabCount(name, items.length);
+    if (onData) onData(items);
     listEl.innerHTML = items.length ? '' : '<p class="admin-empty">No submissions yet.</p>';
     items.forEach(function(item){
       var row = document.createElement('div');
@@ -470,10 +585,11 @@ function wireReadOnly(cms, name, rowFn){
       });
       listEl.appendChild(row);
     });
+    filterActiveAdminRows(document.getElementById('adminSearch').value);
   });
 }
 
-function wireNewsletter(cms){
+function wireNewsletter(cms, onData){
   var listEl = document.querySelector('.admin-list[data-list="newsletterSignups"]');
   var exportBtn = document.getElementById('exportNewsletterBtn');
   var subscribers = [];
@@ -485,6 +601,7 @@ function wireNewsletter(cms){
     }
     subscribers = items;
     setTabCount('newsletterSignups', items.length);
+    if (onData) onData(items);
     if (!listEl) return;
     listEl.innerHTML = items.length ? '' : '<p class="admin-empty">No subscribers yet.</p>';
     items.forEach(function(item){
@@ -501,6 +618,7 @@ function wireNewsletter(cms){
       });
       listEl.appendChild(row);
     });
+    filterActiveAdminRows(document.getElementById('adminSearch').value);
   });
 
   if (exportBtn && canManageContent()) {
@@ -518,6 +636,116 @@ function wireNewsletter(cms){
       a.click();
     });
   }
+}
+
+function wireStaffRoles(cms, currentUser){
+  var form = document.getElementById('staffRoleForm');
+  var listEl = document.getElementById('staffRoleList');
+  var messageEl = document.getElementById('staffRoleMsg');
+  if (!form || !listEl) return;
+  var roles = [];
+  var roleLabels = {
+    owner: 'Owner',
+    editor: 'Editor',
+    moderator: 'Moderator',
+    viewer: 'Viewer'
+  };
+
+  async function refresh(){
+    listEl.innerHTML = '<p class="admin-empty">Loading staff roles…</p>';
+    try {
+      roles = await cms.listStaffRoles();
+      listEl.innerHTML = roles.length ? '' : '<p class="admin-empty">No staff roles are assigned yet.</p>';
+      roles.forEach(function(staff){
+        var row = document.createElement('div');
+        row.className = 'admin-row';
+        var body = document.createElement('div');
+        body.className = 'body';
+        var heading = document.createElement('h4');
+        heading.textContent = roleLabels[staff.role] || staff.role;
+        var userId = document.createElement('p');
+        userId.className = 'admin-staff-id';
+        userId.textContent = staff.user_id;
+        body.appendChild(heading);
+        body.appendChild(userId);
+        row.appendChild(body);
+        var actions = document.createElement('div');
+        actions.className = 'actions';
+        var useButton = document.createElement('button');
+        useButton.type = 'button';
+        useButton.textContent = 'Edit role';
+        useButton.addEventListener('click', function(){
+          form.elements.namedItem('user_id').value = staff.user_id;
+          form.elements.namedItem('role').value = staff.role;
+          form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        actions.appendChild(useButton);
+        var ownerCount = roles.filter(function(entry){ return entry.role === 'owner'; }).length;
+        if (!(staff.user_id === currentUser.id && staff.role === 'owner') && !(staff.role === 'owner' && ownerCount <= 1)) {
+          var removeButton = document.createElement('button');
+          removeButton.type = 'button';
+          removeButton.className = 'danger';
+          removeButton.textContent = 'Remove access';
+          removeButton.addEventListener('click', async function(){
+            if (!confirm('Remove this staff role? The account will lose dashboard access.')) return;
+            removeButton.disabled = true;
+            var result = await cms.removeStaffRole(staff.user_id);
+            if (!result.ok) {
+              if (messageEl) {
+                messageEl.className = 'admin-msg err';
+                messageEl.textContent = result.message;
+              }
+              removeButton.disabled = false;
+              return;
+            }
+            if (messageEl) {
+              messageEl.className = 'admin-msg ok';
+              messageEl.textContent = 'Staff access removed.';
+            }
+            refresh();
+          });
+          actions.appendChild(removeButton);
+        }
+        row.appendChild(actions);
+        listEl.appendChild(row);
+      });
+    } catch (error) {
+      console.error('[NABA Admin] Staff role list failed:', error);
+      listEl.innerHTML = '<p class="admin-empty">Could not load assigned staff: ' + esc(error.message || 'Check owner permissions and the staff_roles migration.') + '</p>';
+    }
+  }
+
+  form.addEventListener('submit', async function(event){
+    event.preventDefault();
+    var userId = form.elements.namedItem('user_id').value.trim();
+    var role = form.elements.namedItem('role').value;
+    var currentRecord = roles.find(function(staff){ return staff.user_id === userId; });
+    var ownerCount = roles.filter(function(staff){ return staff.role === 'owner'; }).length;
+    if (currentRecord && currentRecord.user_id === currentUser.id && currentRecord.role === 'owner' && ownerCount <= 1 && role !== 'owner') {
+      messageEl.className = 'admin-msg err';
+      messageEl.textContent = 'Assign another owner before changing your own owner role.';
+      return;
+    }
+    var submitButton = form.querySelector('[type="submit"]');
+    submitButton.disabled = true;
+    messageEl.className = 'admin-msg';
+    messageEl.textContent = 'Saving staff role…';
+    try {
+      var result = await cms.assignStaffRole(userId, role);
+      if (!result.ok) throw new Error(result.message);
+      messageEl.className = 'admin-msg ok';
+      messageEl.textContent = 'Role assigned. Only existing Auth users can be assigned; no account was created.';
+      form.reset();
+      await refresh();
+    } catch (error) {
+      console.error('[NABA Admin] Staff role save failed:', error);
+      messageEl.className = 'admin-msg err';
+      messageEl.textContent = error.message || 'Staff role was not saved.';
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+  refresh();
 }
 
 function wireTopRibbon(cms){

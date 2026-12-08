@@ -53,7 +53,7 @@ After creating the schema, apply the RLS (Row Level Security) policies:
 1. In the SQL Editor, click **+ New query**
 2. Open [`supabase/migrations/20261129150000_secure_cms_rls.sql`](../supabase/migrations/20261129150000_secure_cms_rls.sql)
 3. Paste and **Run**
-4. Repeat with `20261130000000_site_settings_ticker.sql`, then `20261208110000_staff_role_permissions.sql`.
+4. Repeat with `20261130000000_site_settings_ticker.sql`, `20261208110000_staff_role_permissions.sql`, and `20261208143000_event_video_media.sql`.
 
 This ensures:
 - Public visitors can only **read** items with `status = 'published'`
@@ -71,6 +71,7 @@ This ensures:
 5. Click **Create bucket**
 
 This bucket stores all uploaded photos from the admin portal (gallery, news, member logos).
+Event videos in MP4, WebM, or Ogg format are also stored here.
 
 ---
 
@@ -91,7 +92,7 @@ This bucket stores all uploaded photos from the admin portal (gallery, news, mem
    values ('REPLACE_WITH_AUTH_USER_UUID', 'owner');
    ```
 
-7. An owner can grant invited staff the `editor`, `moderator`, or `viewer` role. No role is granted automatically.
+7. After the first owner is assigned, use the dashboard's owner-only **Staff access** tab to assign, change, or remove roles for existing Auth user UUIDs. The dashboard does not create accounts. No public sign-up or automatic role assignment is enabled.
 
 | Role | Access |
 |---|---|
@@ -126,7 +127,7 @@ After completing setup:
 3. Confirm the dashboard shows the account email and its role
 4. If testing a content change, use a draft record and remove it after verification
 
-If sign-in succeeds but the dashboard does not open, verify the role row in `public.staff_roles` and confirm all three migrations have been applied. The site does not provide a local/demo admin login.
+If sign-in succeeds but the dashboard does not open, verify the role row in `public.staff_roles` and confirm all four migrations have been applied. The site does not provide a local/demo admin login.
 
 ---
 

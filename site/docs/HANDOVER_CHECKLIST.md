@@ -33,7 +33,7 @@ Developer: Kaabu Technologies
 ## 📋 Pre-Handover Checklist
 
 ### Supabase (Technical Admin must complete)
-- [ ] Run `supabase/schema.sql` in Supabase SQL Editor to create all 10 tables
+- [ ] Run `supabase/schema.sql` in Supabase SQL Editor to create all 11 tables
 - [ ] Run `supabase/migrations/20261129150000_secure_cms_rls.sql` to apply security rules
 - [ ] Run `supabase/migrations/20261130000000_site_settings_ticker.sql` for Top Ribbon table
 - [ ] Create `naba-site` storage bucket (public) in Supabase Storage
@@ -101,11 +101,12 @@ NABA/
 ├── assets/                 ← Images, logos, icons, videos
 │
 ├── supabase/
-│   ├── schema.sql          ← Full database schema (all 10 tables + RLS)
+│   ├── schema.sql          ← Full database schema (all 11 tables + RLS)
 │   └── migrations/
 │       ├── 20261129150000_secure_cms_rls.sql   ← Base security migration
 │       ├── 20261130000000_site_settings_ticker.sql ← Top Ribbon table
-│       └── 20261208110000_staff_role_permissions.sql ← Role access and form schema
+│       ├── 20261208110000_staff_role_permissions.sql ← Role access and form schema
+│       └── 20261208143000_event_video_media.sql      ← Event video uploads
 │
 ├── docs/                   ← Handover documentation
 │   ├── HOW_TO_MANAGE_CONTENT.md   ← Content admin guide

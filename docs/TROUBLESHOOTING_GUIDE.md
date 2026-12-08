@@ -105,7 +105,7 @@ If that doesn't work, open **DevTools → Application → Storage → Clear site
 
 **Cause:** The account is not assigned a staff role, or the role migration has not been applied.
 
-**Fix:** Apply `supabase/migrations/20261208110000_staff_role_permissions.sql` and ensure the invited account has a row in `public.staff_roles`. No local/demo admin login is available.
+**Fix:** Apply the `20261208110000_staff_role_permissions.sql` and `20261208143000_event_video_media.sql` migrations and ensure the invited account has a row in `public.staff_roles`. No local/demo admin login is available.
 
 If the admin page says the live service is unavailable, check the browser console and verify the Supabase project URL and public publishable key in `js/supabase-config.js`.
 

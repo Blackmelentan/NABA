@@ -20,11 +20,13 @@ create table if not exists public.events (
   link text,
   image_url text,
   image_alt text,
+  video_url text,
   status text default 'published',
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
 alter table public.events add column if not exists end_date text;
+alter table public.events add column if not exists video_url text;
 
 -- 2. NEWS TABLE
 create table if not exists public.news (

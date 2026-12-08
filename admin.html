@@ -162,6 +162,9 @@
         <span id="dbStatusBadge" style="margin-left:10px;font-size:.75rem;padding:2px 8px;border-radius:20px;background:#e8f5e9;color:#2e7d32;font-weight:700;">&#x25CF; Connecting…</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <label class="sr-only" for="adminSearch">Search the current admin section</label>
+        <input id="adminSearch" type="search" placeholder="Search this section" autocomplete="off">
+        <a class="admin-topbar__home" href="./">View website</a>
         <button type="button" class="btn rippleBtn" id="syncSiteDataBtn" style="padding:8px 14px;font-size:.78rem;">Sync Site Data</button>
         <button class="btn btn--gold rippleBtn" id="logoutBtn" style="padding:8px 16px;">Sign out</button>
       </div>
@@ -173,7 +176,8 @@
         <!-- Group 1: Content -->
         <div class="admin-tab-group">
           <span class="admin-tab-group-label">Content</span>
-          <button class="admin-tab active" data-panel="events">Events <span class="tab-count" data-count-for="events"></span></button>
+          <button class="admin-tab active" data-panel="overview">Overview</button>
+          <button class="admin-tab" data-panel="events">Events <span class="tab-count" data-count-for="events"></span></button>
           <button class="admin-tab" data-panel="news">News <span class="tab-count" data-count-for="news"></span></button>
           <button class="admin-tab" data-panel="gallery">Gallery <span class="tab-count" data-count-for="gallery"></span></button>
           <button class="admin-tab" data-panel="youthHub">Youth Hub <span class="tab-count" data-count-for="youthHub"></span></button>
@@ -192,9 +196,37 @@
           <button class="admin-tab" data-panel="contactMessages">Messages <span class="tab-count" data-count-for="contactMessages"></span></button>
           <button class="admin-tab" data-panel="newsletterSignups">Newsletter <span class="tab-count" data-count-for="newsletterSignups"></span></button>
         </div>
+        <div class="admin-tab-group" data-owner-only hidden>
+          <span class="admin-tab-group-label">Settings</span>
+          <button class="admin-tab" data-panel="staffRoles">Staff access</button>
+        </div>
       </div>
 
-      <div class="admin-panel active" data-panel="events">
+      <div class="admin-panel active" data-panel="overview">
+        <section class="admin-overview">
+          <div class="admin-overview__heading">
+            <div><p class="eyebrow">NABA operations</p><h1>Dashboard overview</h1></div>
+            <p class="muted" id="dashboardUpdatedAt">Live counts update as sections load.</p>
+          </div>
+          <div class="admin-stat-grid" aria-live="polite">
+            <article class="admin-stat"><span>Published content</span><strong id="statPublished">—</strong><small>Events, news, gallery, directory and Youth Hub</small></article>
+            <article class="admin-stat"><span>Draft content</span><strong id="statDrafts">—</strong><small>Items not visible to the public</small></article>
+            <article class="admin-stat"><span>Open submissions</span><strong id="statOpenSubmissions">—</strong><small>Volunteer, partner and contact inboxes</small></article>
+            <article class="admin-stat"><span>Newsletter subscribers</span><strong id="statSubscribers">—</strong><small>Consent-tracked subscriptions</small></article>
+          </div>
+          <h2>Quick access</h2>
+          <div class="admin-shortcuts">
+            <button type="button" class="admin-shortcut" data-open-panel="events"><strong>Manage events</strong><span>Add, edit, publish, or archive events</span></button>
+            <button type="button" class="admin-shortcut" data-open-panel="news"><strong>Publish news</strong><span>Update announcements and articles</span></button>
+            <button type="button" class="admin-shortcut" data-open-panel="gallery"><strong>Update gallery</strong><span>Manage community photos</span></button>
+            <button type="button" class="admin-shortcut" data-open-panel="members"><strong>Directory listings</strong><span>Manage member and business details</span></button>
+            <button type="button" class="admin-shortcut" data-open-panel="youthHub"><strong>Youth Hub</strong><span>Manage programmes and opportunities</span></button>
+            <button type="button" class="admin-shortcut" data-open-panel="volunteerApplications"><strong>Review inbox</strong><span>Open volunteer and partner submissions</span></button>
+          </div>
+        </section>
+      </div>
+
+      <div class="admin-panel" data-panel="events">
         <div class="admin-grid">
           <form class="admin-form" data-add="events">
             <h3>Add event</h3>
@@ -210,7 +242,7 @@
                 placeholder="Full event details..."></textarea></div>
             <div class="field"><label>Ticket / RSVP Link (optional)</label><input name="link" placeholder="https://...">
             </div>
-            <div class="field"><label>Cover image (optional)</label><input type="file" name="image" accept="image/*"></div>
+            <div class="field"><label>Event image or video (optional)</label><input type="file" name="media" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/ogg"><small class="admin-field-help">Images up to 10 MB; MP4, WebM or Ogg videos up to 50 MB.</small><div class="admin-media-preview" data-media-preview></div></div>
             <div class="field"><label>Cover image alt text</label><input name="image_alt" maxlength="250" placeholder="Describe the event image"></div>
             <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Publish event</button>
@@ -231,9 +263,9 @@
             <div class="field"><label>Headline</label><input name="title" required placeholder="Post headline"></div>
             <div class="field"><label>Excerpt / Summary</label><textarea name="excerpt" style="min-height:50px;"
                 placeholder="Brief 1-2 sentence preview..."></textarea></div>
-            <div class="field"><label>Full Article Body</label><textarea name="body"
+            <div class="field"><label>Full Article Body</label><textarea name="body" required
                 placeholder="Full news content..."></textarea></div>
-            <div class="field"><label>Photo</label><input type="file" name="image" accept="image/*"></div>
+            <div class="field"><label>Photo</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif"></div>
             <div class="field"><label>Photo alt text</label><input name="image_alt" maxlength="250" placeholder="Describe the photo"></div>
             <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Publish post</button>
@@ -253,7 +285,7 @@
                 placeholder="e.g. Community Gathering 2026"></div>
             <div class="field"><label>Category / Event</label><input name="category"
                 placeholder="e.g. Events, Culture, Workshops"></div>
-            <div class="field"><label>Photo</label><input type="file" name="image" accept="image/*" required></div>
+            <div class="field"><label>Photo</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" required></div>
             <div class="field"><label>Photo alt text</label><input name="image_alt" maxlength="250" placeholder="Describe the photo"></div>
             <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Add to gallery</button>
@@ -293,7 +325,7 @@
             </div>
             <div class="field"><label>Description</label><textarea name="description"
                 placeholder="About the business or service..."></textarea></div>
-            <div class="field"><label>Logo / Photo</label><input type="file" name="image" accept="image/*"></div>
+            <div class="field"><label>Logo / Photo</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif"></div>
             <div class="field"><label>Logo / photo alt text</label><input name="image_alt" maxlength="250" placeholder="Describe the logo or photo"></div>
             <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
             <button type="submit" class="btn btn--solid rippleBtn">Add to directory</button>
@@ -326,7 +358,7 @@
                 placeholder="e.g. Ages 16–25 across Scotland"></div>
             <div class="field"><label>Deadline / Date</label><input name="deadline"
                 placeholder="e.g. 30 Nov 2026 or Ongoing"></div>
-            <div class="field"><label>Description</label><textarea name="description"
+            <div class="field"><label>Description</label><textarea name="description" required
                 placeholder="Details and how to join..."></textarea></div>
             <div class="field"><label>Application / Info Link</label><input name="link" placeholder="https://..."></div>
             <div class="field"><label>Visibility</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
@@ -375,6 +407,7 @@
               <input type="checkbox" id="ribbonEnabled" checked style="width:auto;margin:0;">
               <label for="ribbonEnabled" style="margin:0;cursor:pointer;">Show top ribbon on website</label>
             </div>
+
             <div class="field">
               <label for="ribbonLines">Announcements (one per line)</label>
               <textarea id="ribbonLines" rows="5" placeholder="Youth Hub is now live · Mentorship applications open&#10;Edinburgh to Lagos Road Trip · 6 Nov 2027&#10;70+ Community Businesses Listed"></textarea>
@@ -389,6 +422,25 @@
             </div>
             <div class="admin-msg" id="ribbonMsg"></div>
           </form>
+        </div>
+      </div>
+
+      <div class="admin-panel" data-panel="staffRoles" data-owner-only hidden>
+        <div class="admin-grid admin-grid--roles">
+          <form class="admin-form" id="staffRoleForm">
+            <h3>Assign staff access</h3>
+            <p class="muted">Assign a role to an existing invited Supabase Auth user. This does not create an account or enable public sign-ups.</p>
+            <div class="field"><label for="staffUserId">Existing Auth user ID</label><input id="staffUserId" name="user_id" required pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}" placeholder="UUID from Supabase Auth → Users"></div>
+            <div class="field"><label for="staffRole">Role</label><select id="staffRole" name="role" required><option value="viewer">Viewer — published content</option><option value="moderator">Moderator — read submissions</option><option value="editor">Editor — manage content and submissions</option><option value="owner">Owner — full admin and staff access</option></select></div>
+            <button type="submit" class="btn btn--solid rippleBtn">Assign / update role</button>
+            <div class="admin-msg" id="staffRoleMsg" role="status" aria-live="polite"></div>
+            <a class="textlink" href="https://supabase.com/dashboard/project/qaxozohjsbezanbazrhz/auth/users" target="_blank" rel="noopener noreferrer">Open Supabase Auth users</a>
+          </form>
+          <section aria-labelledby="staffRolesHeading">
+            <h3 id="staffRolesHeading">Assigned staff</h3>
+            <p class="muted">Only existing users with a role can access the staff dashboard.</p>
+            <div class="admin-list" id="staffRoleList"><p class="admin-empty">Loading staff roles…</p></div>
+          </section>
         </div>
       </div>
     </div>

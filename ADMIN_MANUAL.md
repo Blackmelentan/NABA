@@ -14,6 +14,7 @@ The admin portal authenticates with Supabase Auth and requires an assigned staff
 1. Sign in with an invited account created in **Supabase Dashboard → Authentication → Users**.
 2. The account must also have a row in `public.staff_roles`; an Auth account without an assigned role cannot access the dashboard.
 3. The top bar displays **`● Live (Supabase)`** after successful authentication and role verification.
+4. Open **Overview** for current content, draft, inbox, and subscriber totals. Select a shortcut or tab to manage that section.
 
 ---
 
@@ -24,14 +25,16 @@ If you are setting up a fresh Supabase project or verifying the existing one (`q
 ### Step 1: Run the Database Schema & RLS Policies
 1. Open the Supabase SQL Editor:  
    `https://supabase.com/dashboard/project/qaxozohjsbezanbazrhz/sql`
-2. Open [supabase/schema.sql](supabase/schema.sql), paste its full contents into the SQL Editor, and click **Run**. This creates all 10 tables:
+2. Open [supabase/schema.sql](supabase/schema.sql), paste its full contents into the SQL Editor, and click **Run**. This creates all 11 tables:
    - `events`, `news`, `gallery`, `members`, `youth_hub_entries` (public content)
    - `volunteer_applications`, `partner_enquiries`, `contact_messages`, `newsletter_signups` (public form inbox)
    - `site_settings` (Top Ribbon / ticker configuration)
+   - `staff_roles` (assigned staff access)
 3. For an existing database, run the migration scripts in order:
    - [supabase/migrations/20261129150000_secure_cms_rls.sql](supabase/migrations/20261129150000_secure_cms_rls.sql) — applies the public read and submission policies.
    - [supabase/migrations/20261130000000_site_settings_ticker.sql](supabase/migrations/20261130000000_site_settings_ticker.sql) — creates the `site_settings` table for the Top Ribbon control.
    - [supabase/migrations/20261208110000_staff_role_permissions.sql](supabase/migrations/20261208110000_staff_role_permissions.sql) — adds staff roles, form fields/consent enforcement, and role-based permissions.
+   - [supabase/migrations/20261208143000_event_video_media.sql](supabase/migrations/20261208143000_event_video_media.sql) — adds the event video URL field for admin media uploads.
 
 ### Step 2: Create the Storage Bucket for Photos
 1. In Supabase Dashboard, go to **Storage → New bucket**.
@@ -48,7 +51,7 @@ If you are setting up a fresh Supabase project or verifying the existing one (`q
    values ('REPLACE_WITH_AUTH_USER_UUID', 'owner');
    ```
 
-4. An owner can add further staff by inserting each invited user’s UUID with one of these roles:
+4. After the initial owner is assigned, owners can use the dashboard's **Staff access** tab to assign or change roles for existing Auth user UUIDs. This does not create Auth accounts. Alternatively, an owner can insert each invited user's UUID directly:
 
    | Role | Access |
    |---|---|
@@ -72,7 +75,7 @@ In [js/supabase-config.js](js/supabase-config.js) (and mirrored in `site/js/supa
 All admin tabs are organised into 3 always-visible groups at the top:
 
 ### Content Group
-* **📅 Events** (`events.html`): Add, edit, draft/publish, or delete upcoming events (Title, Date, End Date, Location, Category, Description, RSVP Link).
+* **📅 Events** (`events.html`): Add, edit, draft/publish, or delete upcoming events (Title, Date, End Date, Location, Category, Description, RSVP Link). Upload an optional JPEG/PNG/WebP/GIF image (up to 10 MB) or MP4/WebM/Ogg video (up to 50 MB); event media is stored in the `naba-site` bucket.
 * **📰 News** (`news.html`): Publish news stories with Category/Tag, Headline, Excerpt, Full Article Body, and Photo upload.
 * **🖼 Gallery** (`gallery.html`): Upload photos with Caption and Category. Photos upload directly to the `naba-site` Supabase Storage bucket.
 * **🎓 Youth Hub** (`youth-hub.html`): Publish mentorships, workshops, scholarships, and internships.
@@ -89,6 +92,7 @@ All admin tabs are organised into 3 always-visible groups at the top:
 * **🤝 Partners**: View partnership enquiries from `volunteer.html`.
 * **✉️ Messages**: View contact form messages from `contact.html`.
 * **📧 Newsletter**: View subscribers and click **Export CSV** to download `naba-subscribers-YYYY-MM-DD.csv`.
+* **Staff access** (owners only): Assign `owner`, `editor`, `moderator`, or `viewer` to an existing Auth user UUID, change an assigned role, or remove access. Public account creation remains disabled.
 
 ---
 
